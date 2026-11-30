@@ -1,7 +1,5 @@
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import itumulator.world.NonBlocking;
 
-public class Grass {
+public class Grass implements NonBlocking {
     
 }

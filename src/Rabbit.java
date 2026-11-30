@@ -1,7 +1,7 @@
+import itumulator.executable.DisplayInformation;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
-import itumulator.executable.DisplayInformation;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +14,7 @@ public class Rabbit implements Actor {
     Burrow burrow;
     private final Random r = new Random();
 
-    DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small.png");
+    public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "resources\\images\\rabbit-small.png");
 
     @Override
     public void act(World world) {
@@ -82,5 +82,13 @@ public class Rabbit implements Actor {
 
     public Burrow getBurrow() {
         return burrow;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    public int getAge() {
+        return age;
     }
 }

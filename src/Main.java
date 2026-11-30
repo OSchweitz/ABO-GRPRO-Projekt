@@ -1,13 +1,9 @@
-import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
-import java.awt.Color;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class Main {
@@ -22,9 +18,9 @@ public class Main {
 
         // p.setDisplayInformation(<MyClass>.class, new DisplayInformation(<Color>, "<ImageName>"));
 
-        //life();
+        life();
 
-        readFile();
+        //readFile();
     }
 
     public static void life() {
@@ -37,7 +33,28 @@ public class Main {
         Program p = new Program(size, display_size, delay);
         World world = p.getWorld();
 
-        DisplayInformation diPerson = new DisplayInformation(Color.red);
+        for(int i = 0; i < amount; i++) {
+            int x = r.nextInt(size);
+            int y = r.nextInt(size);
+            Location l = new Location(x, y);
+
+            while(!world.isTileEmpty(l)) {
+                x = r.nextInt(size);
+                y = r.nextInt(size);
+
+                l = new Location(x, y);
+            }
+
+            Rabbit rabbit = new Rabbit();
+            Burrow burrow = new Burrow();
+
+            p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
+            p.setDisplayInformation(Burrow.class, burrow.defaultDI);
+
+            world.setTile(l, rabbit);
+        }
+
+        /* DisplayInformation diPerson = new DisplayInformation(Color.red);
         DisplayInformation diDog = new DisplayInformation(Color.green);
         p.setDisplayInformation(Person.class, diPerson);
         p.setDisplayInformation(Dog.class, diDog);
@@ -61,7 +78,7 @@ public class Main {
             personList.add(person);
 
             world.setTile(l, person);
-        }
+        } */
 
         p.show();
         for(int i = 0; i < 200; i++) {
