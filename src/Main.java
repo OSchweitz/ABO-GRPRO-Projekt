@@ -3,13 +3,16 @@ import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         //int size = 5;
         //Program p = new Program(size, 800, 75);
 
@@ -19,7 +22,9 @@ public class Main {
 
         // p.setDisplayInformation(<MyClass>.class, new DisplayInformation(<Color>, "<ImageName>"));
 
-        life();
+        //life();
+
+        readFile();
     }
 
     public static void life() {
@@ -61,6 +66,29 @@ public class Main {
         p.show();
         for(int i = 0; i < 200; i++) {
             p.simulate();
+        }
+    }
+
+    static FileReader in = null;
+    static BufferedReader br = null;
+    public static void readFile() throws Exception {
+        try {
+            in = new FileReader("data/Tema 1/t1-1a.txt");
+            br = new BufferedReader(in);
+
+            String line;
+            while((line = br.readLine()) != null) {
+                System.out.println(line);
+            }
+        } catch(IOException e) {
+            System.out.println("Error message: " + e.getMessage());
+        } finally {
+            if(in != null) {
+                in.close();
+            }
+            if(br != null) {
+                br.close();
+            }
         }
     }
 }
