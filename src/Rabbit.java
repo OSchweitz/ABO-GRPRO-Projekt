@@ -14,7 +14,7 @@ public class Rabbit implements Actor {
     Burrow burrow;
     private final Random r = new Random();
 
-    public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "resources\\images\\rabbit-small.png");
+    public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "resources\\images\\rabbit.png");
 
     @Override
     public void act(World world) {

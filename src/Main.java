@@ -47,9 +47,11 @@ public class Main {
 
             Rabbit rabbit = new Rabbit();
             Burrow burrow = new Burrow();
+            //Wolf wolf = new Wolf();
 
             p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
             p.setDisplayInformation(Burrow.class, burrow.defaultDI);
+            //p.setDisplayInformation(Wolf.class, wolf.defaultDI);
 
             world.setTile(l, rabbit);
         }
