@@ -33,6 +33,15 @@ public class Main {
         Program p = new Program(size, display_size, delay);
         World world = p.getWorld();
 
+        Burrow burrow = new Burrow();
+        p.setDisplayInformation(Burrow.class, burrow.defaultDI); //Indsætter billede til ting, der skabes undervejs i programmets forløb / der kun skal sættes én af.
+
+        Grass grass = new Grass();
+        p.setDisplayInformation(Grass.class, grass.defaultDI);
+
+        Location grassLocation = new Location(r.nextInt(size), r.nextInt(size));
+        world.setTile(grassLocation, grass); //Sætter græs på en tilfældig tile inden kaninerne sættes.
+
         for(int i = 0; i < amount; i++) {
             int x = r.nextInt(size);
             int y = r.nextInt(size);
@@ -46,11 +55,9 @@ public class Main {
             }
 
             Rabbit rabbit = new Rabbit();
-            Burrow burrow = new Burrow();
             //Wolf wolf = new Wolf();
 
             p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
-            p.setDisplayInformation(Burrow.class, burrow.defaultDI);
             //p.setDisplayInformation(Wolf.class, wolf.defaultDI);
 
             world.setTile(l, rabbit);

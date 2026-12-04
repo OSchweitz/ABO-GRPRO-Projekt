@@ -1,5 +1,30 @@
+import itumulator.executable.DisplayInformation;
+import itumulator.simulator.Actor;
+import itumulator.world.Location;
 import itumulator.world.NonBlocking;
+import itumulator.world.World;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
-public class Grass implements NonBlocking {
-    
+public class Grass implements Actor, NonBlocking {
+    Random r = new Random();
+    public DisplayInformation defaultDI = new DisplayInformation(Color.green, "grass");
+
+    @Override
+    public void act(World world) {
+        Location currentLocation = world.getLocation(this);
+
+        Set<Location> neighbours = world.getEmptySurroundingTiles(currentLocation);
+        List<Location> list = new ArrayList<>(neighbours);
+
+        if(!list.isEmpty() && r.nextDouble() < 0.25) { //Sæt nyt græs som "nabo" til nuværende græs med 25% chance.
+            Location newGrassLocation = list.get(r.nextInt(list.size()));
+            if(!world.containsNonBlocking(newGrassLocation)) { //Tjek om der er et non-blocking objekt i forvejen.
+                world.setTile(newGrassLocation, new Grass());
+            }
+        }
+    }
 }
