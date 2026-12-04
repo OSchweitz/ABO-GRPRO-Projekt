@@ -14,12 +14,14 @@ public class Rabbit implements Actor {
     Burrow burrow;
     private final Random r = new Random();
 
-    public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "resources\\images\\rabbit.png");
+    public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
     @Override
     public void act(World world) {
         if(world.isNight()) {
             seekBurrow(world);
+        } else if(world.isDay() && !world.isOnTile(this)) { //Tjek om det er morgen, og om kaninerne eksisterer i verden, men ikke på en tile
+            world.setTile(world.getLocation(burrow), this); //Sæt kaninerne på den tile, hvor deres burrow er
         } else {
             Location prevLocation = world.getLocation(this);
             tryToDigBurrow(world);
@@ -41,12 +43,14 @@ public class Rabbit implements Actor {
             burrow = new Burrow();
             setBurrow(burrow);
 
-            world.setTile(burrowLocation, burrow);
+            if(!world.containsNonBlocking(burrowLocation)) {
+                world.setTile(burrowLocation, burrow);
+            }
         }
     }
 
     private void seekBurrow(World world) {
-        if (hasBurrow()) {
+        if (hasBurrow() && world.isOnTile(this)) {
             int rabbitX = world.getLocation(this).getX();
             int rabbitY = world.getLocation(this).getY();
             int burrowX = world.getLocation(burrow).getX();
@@ -64,7 +68,13 @@ public class Rabbit implements Actor {
             }
             Location newLocation = new Location(rabbitX, rabbitY);
 
-            world.move(this, newLocation);
+            if(world.isTileEmpty(newLocation)) {
+                world.move(this, newLocation);
+            }
+
+            if(world.isNight() && newLocation.equals(world.getLocation(burrow))) {
+                world.remove(this); //Fjern kaninerne, hvis deres lokation overlapper med deres burrow
+            }
         }
     }
     
