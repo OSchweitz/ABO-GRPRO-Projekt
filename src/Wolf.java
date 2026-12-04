@@ -13,22 +13,42 @@ public class Wolf implements Actor {
     boolean alive = true;
     int hunger;
     private final Random r = new Random();
+    Burrow wolfburrow;
+    DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small.png");
+    DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf.png");
 
-    public void Growingup() {
 
-    
+
+    public void Growingup(DisplayInformation defaultDI1, DisplayInformation defaultDI2) {
          if(this.age <10) {
-            DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small.png");
+            this.defaultDI1 = defaultDI1;
                 }   if(this.age >=10) {
-                DisplayInformation defaultDI = new DisplayInformation(Color.gray, "wolf.png");
+                this.defaultDI2 = defaultDI2;
             }
     }
 
-    public void hungryhungryhippos() {
-        if(world.time.getTime() % 5 == 0) {
+   
+   void Agecomesforusall(World world, int age ) {
+        age = 0;
+        for (int i = 0; i < 100; i++) {
+            age++;
+        }
+            if(age == 100) {
+                alive = false; 
+                world.delete(this);
+            }
+    }
+   
+    void HungerGrows(World world, int hunger ) {
+        hunger = 0;
+        for (int i = 0; i < 40; i++) {
             hunger++;
         }
-    }
+            if(hunger == 40) {
+                alive = false; 
+                world.delete(this);
+            }
+        }
 
     @Override
     public void act(World world) {
@@ -42,27 +62,27 @@ public class Wolf implements Actor {
             world.move(this, nextLocation);
         }
     }
-       public boolean isAlive() {
+    public boolean isAlive() {
         return alive;
     }
 
     public boolean hasBurrow() {
-        return burrow != null;
+        return wolfburrow != null;
     }
 
     public void setBurrow(Burrow burrow) {
-        this.burrow = burrow;
+        this.wolfburrow = burrow;
     }
 
     public Burrow getBurrow() {
-        return burrow;
+        return wolfburrow;
     }
 
     public void setAge(int age) {
         this.age = age;
-    }
+        }
 
-    public int getAge() {
+        public int getAge() {
         return age;
-    }
+    } 
 }

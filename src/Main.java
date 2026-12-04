@@ -55,13 +55,14 @@ public class Main {
             }
 
             Rabbit rabbit = new Rabbit();
-            //Wolf wolf = new Wolf();
+            Wolf wolf = new Wolf();
 
             p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
-            //p.setDisplayInformation(Wolf.class, wolf.defaultDI);
+            p.setDisplayInformation(Wolf.class, wolf.defaultDI1);
 
             world.setTile(l, rabbit);
         }
+        
 
         /* DisplayInformation diPerson = new DisplayInformation(Color.red);
         DisplayInformation diDog = new DisplayInformation(Color.green);
