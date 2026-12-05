@@ -47,10 +47,10 @@ public class Main {
             int y = r.nextInt(size);
             Location l = new Location(x, y);
 
-            while(!world.isTileEmpty(l)) {
+            while(!world.isTileEmpty(l) || world.containsNonBlocking(l)) {
                 x = r.nextInt(size);
                 y = r.nextInt(size);
-
+    
                 l = new Location(x, y);
             }
 

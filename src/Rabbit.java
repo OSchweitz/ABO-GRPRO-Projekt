@@ -18,9 +18,9 @@ public class Rabbit implements Actor {
 
     @Override
     public void act(World world) {
-        if(world.isNight()) {
+        /* if(world.isNight()) {
             seekBurrow(world);
-        } else if(world.isDay() && !world.isOnTile(this)) { //Tjek om det er morgen, og om kaninerne eksisterer i verden, men ikke på en tile
+        } else if(world.isDay() && !world.isOnTile(this) && world.isTileEmpty(world.getLocation(burrow))) { //Tjek om det er morgen, og om kaninerne eksisterer i verden, men ikke på en tile
             world.setTile(world.getLocation(burrow), this); //Sæt kaninerne på den tile, hvor deres burrow er
         } else {
             Location prevLocation = world.getLocation(this);
@@ -33,11 +33,31 @@ public class Rabbit implements Actor {
                 Location nextLocation = list.get(r.nextInt(list.size()));
                 world.move(this, nextLocation);
             }
+        } */
+
+       //Tester lige rundt med andre måder, siden kaniner fucker (burrow / spawn location efter det bliver dag)
+       if(world.isDay()) {
+            if(world.isDay() && !world.isOnTile(this)) {
+                world.setTile(world.getLocation(burrow), this);
+            }
+            Location prevLocation = world.getLocation(this);
+            tryToDigBurrow(world);
+
+            Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);
+            List<Location> list = new ArrayList<>(neighbours);
+
+            if(!list.isEmpty()) {
+                Location nextLocation = list.get(r.nextInt(list.size()));
+                world.move(this, nextLocation);
+            }
+        } else {
+            seekBurrow(world);
         }
     }
 
     private void tryToDigBurrow(World world) {
-        if(!hasBurrow() && r.nextDouble() < 0.25) {
+        double chanceOfBurrow = 0.25;
+        if(!hasBurrow() && r.nextDouble() < chanceOfBurrow) {
             Location burrowLocation = world.getLocation(this);
 
             burrow = new Burrow();

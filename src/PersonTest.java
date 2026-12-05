@@ -122,4 +122,24 @@ public class PersonTest {
 
         assertTrue(dogOwners >= 40);
     }
+
+    @Test 
+    public void burrowDoesNotExist() {
+        Rabbit r = new Rabbit();
+        Burrow b = new Burrow();
+
+        r.setBurrow(b);
+
+        Location l = new Location(0, 0);
+        Location l1 = new Location(1, 0);
+
+        w.setDay();
+        w.setCurrentLocation(l);
+
+        w.setTile(l, r);
+        //w.setTile(l1, b);
+
+        assertFalse(w.isTileEmpty(l));
+        assertFalse(w.isTileEmpty(l1));
+    }
 }

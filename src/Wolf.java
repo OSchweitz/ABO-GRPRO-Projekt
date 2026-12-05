@@ -14,41 +14,45 @@ public class Wolf implements Actor {
     int hunger;
     private final Random r = new Random();
     Burrow wolfburrow;
-    DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small.png");
-    DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf.png");
+    DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small");
+    DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf");
 
 
 
     public void Growingup(DisplayInformation defaultDI1, DisplayInformation defaultDI2) {
-         if(this.age <10) {
+        if(this.age <10) {
             this.defaultDI1 = defaultDI1;
-                }   if(this.age >=10) {
-                this.defaultDI2 = defaultDI2;
-            }
+        }
+        
+        if(this.age >=10) {
+            this.defaultDI2 = defaultDI2;
+        }
     }
 
    
-   void Agecomesforusall(World world, int age ) {
+    void Agecomesforusall(World world, int age) { //Overvej at sætte den ned i act sammen med HungerGrows.
         age = 0;
         for (int i = 0; i < 100; i++) {
             age++;
         }
-            if(age == 100) {
-                alive = false; 
-                world.delete(this);
-            }
+
+        if(age == 100) {
+            alive = false; 
+            world.delete(this);
+        }
     }
    
-    void HungerGrows(World world, int hunger ) {
+    void HungerGrows(World world, int hunger ) { //Tjek Age-metoden.
         hunger = 0;
         for (int i = 0; i < 40; i++) {
             hunger++;
         }
-            if(hunger == 40) {
-                alive = false; 
-                world.delete(this);
-            }
+
+        if(hunger == 40) {
+            alive = false; 
+            world.delete(this);
         }
+    }
 
     @Override
     public void act(World world) {
@@ -62,6 +66,7 @@ public class Wolf implements Actor {
             world.move(this, nextLocation);
         }
     }
+
     public boolean isAlive() {
         return alive;
     }
@@ -80,9 +85,9 @@ public class Wolf implements Actor {
 
     public void setAge(int age) {
         this.age = age;
-        }
+    }
 
-        public int getAge() {
+    public int getAge() {
         return age;
     } 
 }
