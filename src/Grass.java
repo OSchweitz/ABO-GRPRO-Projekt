@@ -20,7 +20,8 @@ public class Grass implements Actor, NonBlocking {
         Set<Location> neighbours = world.getEmptySurroundingTiles(currentLocation);
         List<Location> list = new ArrayList<>(neighbours);
 
-        if(!list.isEmpty() && r.nextDouble() < 0.25) { //Sæt nyt græs som "nabo" til nuværende græs med 25% chance.
+        double chanceOfGrass = 0.1;
+        if(!list.isEmpty() && r.nextDouble() < chanceOfGrass) { //Sæt nyt græs som "nabo" til nuværende græs med 10% chance.
             Location newGrassLocation = list.get(r.nextInt(list.size()));
             if(!world.containsNonBlocking(newGrassLocation) && world.isTileEmpty(newGrassLocation)) { //Tjek om der er et objekt i forvejen.
                 world.setTile(newGrassLocation, new Grass());

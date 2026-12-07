@@ -13,6 +13,7 @@ public class Rabbit implements Actor {
     boolean alive = true;
     Burrow burrow;
     private final Random r = new Random();
+    int hunger = 20;
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
@@ -49,6 +50,13 @@ public class Rabbit implements Actor {
             if(!list.isEmpty()) {
                 Location nextLocation = list.get(r.nextInt(list.size()));
                 world.move(this, nextLocation);
+                String objectType = "" + world.getNonBlocking(nextLocation);
+                boolean isOnGrass = objectType.startsWith("Grass");
+                if(isOnGrass && hunger < 10) {
+                    world.delete(world.getNonBlocking(nextLocation));
+                    eatGrass();
+                }
+                hunger--;
             }
         } else {
             seekBurrow(world);
@@ -90,6 +98,7 @@ public class Rabbit implements Actor {
 
             if(world.isTileEmpty(newLocation)) {
                 world.move(this, newLocation);
+                hunger--;
             }
 
             if(world.isNight() && newLocation.equals(world.getLocation(burrow))) {
@@ -120,5 +129,13 @@ public class Rabbit implements Actor {
 
     public int getAge() {
         return age;
+    }
+
+    public int getHunger() {
+        return hunger;
+    }
+
+    public void eatGrass() {
+        hunger += 10;
     }
 }
