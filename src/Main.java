@@ -20,7 +20,7 @@ public class Main {
 
         life();
 
-        //readFile();
+        // readFile();
     }
 
     public static void life() {

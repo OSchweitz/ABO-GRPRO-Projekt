@@ -9,11 +9,12 @@ import java.util.Random;
 import java.util.Set;
 
 public class Rabbit implements Actor {
-    int age;
+    int age = 0; // Age er regnet i hvor mange steps kaninen har levet.
+    int hunger = 20;
+    // int energy = 100; // Lige nu bruger vi ikke energy, men i stedet bruger age i de situationer vi skal udregne energi (som i movement)
     boolean alive = true;
     Burrow burrow;
     private final Random r = new Random();
-    int hunger = 20;
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
@@ -47,7 +48,7 @@ public class Rabbit implements Actor {
             Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);
             List<Location> list = new ArrayList<>(neighbours);
 
-            if(!list.isEmpty()) {
+            if(!list.isEmpty() && r.nextInt(100) > age) { // For at simulere energy, er der en chance for at kaniner ikke bevæger sig baseret på deres age.
                 Location nextLocation = list.get(r.nextInt(list.size()));
                 world.move(this, nextLocation);
                 String objectType = "" + world.getNonBlocking(nextLocation);
@@ -58,8 +59,21 @@ public class Rabbit implements Actor {
                 }
                 hunger--;
             }
+
+            Set<Location> allNeighbours = world.getSurroundingTiles();
+            List<Location> allList = new ArrayList<>(allNeighbours);
+
+            for (Object neighbourRabbit : allList) {
+                
+            }
         } else {
             seekBurrow(world);
+        }
+
+        age++; // Kaninens age opdateres hvert step, kan ændres til hver day/night cycle for optimering, men ik sikker på om det er nødvendigt.
+
+        if (hunger <= 0 || age >= 100) {
+            die(world);
         }
     }
 
@@ -105,6 +119,10 @@ public class Rabbit implements Actor {
                 world.remove(this); //Fjern kaninerne, hvis deres lokation overlapper med deres burrow
             }
         }
+    }
+
+    private void die(World world) { // Ved ik om det er nødvendigt at have det her som en metode, men bruger det her indtil videre
+        world.delete(this);
     }
     
     public boolean isAlive() {
