@@ -10,8 +10,9 @@ import java.util.Set;
 
 public class Rabbit implements Actor {
     int age = 0; // Age er regnet i hvor mange steps kaninen har levet.
-    int hunger = 20;
-    // int energy = 100; // Lige nu bruger vi ikke energy, men i stedet bruger age i de situationer vi skal udregne energi (som i movement)
+    int hunger = 100;
+    int energy = 100;
+    int reproductionCooldown = 0;
     boolean alive = true;
     Burrow burrow;
     private final Random r = new Random();
@@ -20,51 +21,47 @@ public class Rabbit implements Actor {
 
     @Override
     public void act(World world) {
-        /* if(world.isNight()) {
-            seekBurrow(world);
-        } else if(world.isDay() && !world.isOnTile(this) && world.isTileEmpty(world.getLocation(burrow))) { //Tjek om det er morgen, og om kaninerne eksisterer i verden, men ikke på en tile
-            world.setTile(world.getLocation(burrow), this); //Sæt kaninerne på den tile, hvor deres burrow er
-        } else {
-            Location prevLocation = world.getLocation(this);
-            tryToDigBurrow(world);
+        //Energiniveauet er baseret på kaninens alder.
+        energy = Math.max(0, 100 - age);
+        
+        //Kaninerne skal blive lidt sultne for hvert step (størstedelen mister de efter move, som sker senere).
+        hunger--;
+        
+        if(reproductionCooldown > 0) {
+            reproductionCooldown--;
+        }
+        
+        if(world.isDay()) {
 
-            Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);
-            List<Location> list = new ArrayList<>(neighbours);
+            if(!world.isOnTile(this) && hasBurrow()) {
+                Location burrowLocation = world.getLocation(burrow);
+                Set<Location> exits = world.getEmptySurroundingTiles(burrowLocation);
+                List<Location> exitList = new ArrayList<>(exits);
 
-            if(!list.isEmpty()) {
-                Location nextLocation = list.get(r.nextInt(list.size()));
-                world.move(this, nextLocation);
-            }
-        } */
-
-       //Tester lige rundt med andre måder, siden kaniner fucker (burrow / spawn location efter det bliver dag)
-       if(world.isDay()) {
-            if(world.isDay() && !world.isOnTile(this)) {
-                world.setTile(world.getLocation(burrow), this);
-            }
-            Location prevLocation = world.getLocation(this);
-            tryToDigBurrow(world);
-
-            Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);
-            List<Location> list = new ArrayList<>(neighbours);
-
-            if(!list.isEmpty() && r.nextInt(100) > age) { // For at simulere energy, er der en chance for at kaniner ikke bevæger sig baseret på deres age.
-                Location nextLocation = list.get(r.nextInt(list.size()));
-                world.move(this, nextLocation);
-                String objectType = "" + world.getNonBlocking(nextLocation);
-                boolean isOnGrass = objectType.startsWith("Grass");
-                if(isOnGrass && hunger < 10) {
-                    world.delete(world.getNonBlocking(nextLocation));
-                    eatGrass();
+                if(!exitList.isEmpty()) {
+                    Location exit = exitList.get(r.nextInt(exitList.size()));
+                    world.setTile(exit, this);
                 }
-                hunger--;
             }
 
-            Set<Location> allNeighbours = world.getSurroundingTiles();
-            List<Location> allList = new ArrayList<>(allNeighbours);
-
-            for (Object neighbourRabbit : allList) {
-                
+            if(world.isOnTile(this)) {
+                Location prevLocation = world.getLocation(this);
+                //Kaninerne spiser det græs, der er på deres nuværende lokation.
+                eatGrass(world, prevLocation);
+                //Kaninerne forsøger at parre sig.
+                reproduce(world);
+                //Kaninerne forsøger at tilknytte sig en burrow i nærheden, ellers prøver de at grave deres egen burrow.
+                tryToDigBurrow(world);
+    
+                Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);
+                List<Location> list = new ArrayList<>(neighbours);
+    
+                if(!list.isEmpty() && r.nextInt(100) < energy) { //Kaninernes sandsynlighed for at bevæge sig falder med alderen (tjek hvordan variablen energy udregnes).
+                    Location nextLocation = list.get(r.nextInt(list.size()));
+                    world.move(this, nextLocation);
+                    //Kaninerne bruger yderligere 5 hunger på at bevæge sig.
+                    hunger -= 5;
+                }
             }
         } else {
             seekBurrow(world);
@@ -74,25 +71,55 @@ public class Rabbit implements Actor {
 
         if (hunger <= 0 || age >= 100) {
             die(world);
+            return;
         }
     }
 
-    private void tryToDigBurrow(World world) {
+    void tryToDigBurrow(World world) {
+        //Stop metoden, hvis kaninen er tilknyttet en burrow.
+        if(hasBurrow()) {
+            return;
+        }
+
+        Burrow existingBurrow = findBurrow(world);
+
+        //Tjek om nærliggende tiles har en burrow, hvor der er plads til en kanin. Er der plads, så tilføj kaninen til den burrow.
+        if(existingBurrow != null) {
+            if(existingBurrow.addRabbit(this)) {
+                burrow = existingBurrow;
+                return;
+            }
+        }
+
+        //Grav egen burrow, hvis ikke der var en nærliggende burrow med plads i.
         double chanceOfBurrow = 0.25;
         if(!hasBurrow() && r.nextDouble() < chanceOfBurrow) {
             Location burrowLocation = world.getLocation(this);
 
-            burrow = new Burrow();
-            setBurrow(burrow);
-
+            //Tjek om der er en non-blocking tile hvor de står, og sæt derefter en ny burrow på den tile inden(!) den tildeles kaninen.
             if(!world.containsNonBlocking(burrowLocation)) {
-                world.setTile(burrowLocation, burrow);
+                Burrow newBurrow = new Burrow();
+
+                world.setTile(burrowLocation, newBurrow);
+
+                if(newBurrow.addRabbit(this)) {
+                    burrow = newBurrow;
+                }
             }
         }
     }
 
     private void seekBurrow(World world) {
         if (hasBurrow() && world.isOnTile(this)) {
+            Location rabbitLocation = world.getLocation(this);
+            Location burrowLocation = world.getLocation(burrow);
+            
+            //Fjern kaninerne, hvis det bliver nat mens de står på deres burrow.
+            if(rabbitLocation.equals(burrowLocation)) {
+                world.remove(this);
+                return;
+            }
+
             int rabbitX = world.getLocation(this).getX();
             int rabbitY = world.getLocation(this).getY();
             int burrowX = world.getLocation(burrow).getX();
@@ -103,25 +130,95 @@ public class Rabbit implements Actor {
             } else if (rabbitX > burrowX) {
                 rabbitX--;
             }
+
             if (rabbitY < burrowY) {
                 rabbitY++;
             } else if (rabbitY > burrowY) {
                 rabbitY--;
             }
+
             Location newLocation = new Location(rabbitX, rabbitY);
 
             if(world.isTileEmpty(newLocation)) {
                 world.move(this, newLocation);
-                hunger--;
-            }
+                hunger -= 5;
 
-            if(world.isNight() && newLocation.equals(world.getLocation(burrow))) {
-                world.remove(this); //Fjern kaninerne, hvis deres lokation overlapper med deres burrow
+                //Fjern kaninerne, når de står på deres burrow.
+                if(newLocation.equals(burrowLocation)) {
+                    world.remove(this);
+                }
             }
         }
     }
 
-    private void die(World world) { // Ved ik om det er nødvendigt at have det her som en metode, men bruger det her indtil videre
+    private Burrow findBurrow(World world) {
+        Location currentLocation = world.getLocation(this);
+
+        Object object = world.getNonBlocking(currentLocation);
+
+        if(object instanceof Burrow existingBurrow && existingBurrow.hasSpace()) {
+            return existingBurrow;
+        }
+
+        Set<Location> neighbours = world.getSurroundingTiles(currentLocation);
+
+        for(Location location : neighbours) {
+            object = world.getNonBlocking(location);
+
+            if(object instanceof Burrow existingBurrow && existingBurrow.hasSpace()) {
+                return existingBurrow;
+            }
+        }
+        
+        return null;
+    }
+
+    //Metode så kaniner kan parre sig.
+    void reproduce(World world) {
+        //Aldersgrænse og de skal have spist nok inden da.
+        if(age < 10 || hunger < 50 || reproductionCooldown > 0) {
+            return;
+        }
+
+        Location currentLocation = world.getLocation(this);
+
+        Set<Location> neighbours = world.getSurroundingTiles(currentLocation);
+        
+        for(Location location : neighbours) {
+            Object object = world.getTile(location);
+
+            if(object instanceof Rabbit partner) {
+
+                if(partner.age >= 10 && partner.hunger >= 50 && partner.reproductionCooldown == 0) {
+                    Set<Location> emptyTiles = world.getEmptySurroundingTiles(currentLocation);
+                    List<Location> list = new ArrayList<>(emptyTiles);
+
+                    if(!list.isEmpty()) {
+                        Location babyLocation = list.get(r.nextInt(list.size()));
+                        Rabbit baby = new Rabbit();
+
+                        world.setTile(babyLocation, baby);
+
+                        hunger -= 20;
+                        partner.hunger -= 20;
+
+                        reproductionCooldown = World.getTotalDayDuration();
+                        partner.reproductionCooldown = World.getTotalDayDuration();
+                    }
+
+                    return;
+                }
+            }
+        }
+    }
+
+    void die(World world) { // Ved ik om det er nødvendigt at have det her som en metode, men bruger det her indtil videre
+        alive = false;
+
+        if(hasBurrow()) {
+            burrow.removeRabbit(this);
+        }
+
         world.delete(this);
     }
     
@@ -154,6 +251,16 @@ public class Rabbit implements Actor {
     }
 
     public void eatGrass() {
-        hunger += 10;
+        //Sætter grænsen på hunger til 100, så kaninerne ikke kan overspise.
+        hunger = Math.min(100, hunger + 10);
+    }
+
+    void eatGrass(World world, Location location) {
+        Object object = world.getNonBlocking(location);
+
+        if(object instanceof Grass) {
+            world.delete(object);
+            eatGrass();
+        }
     }
 }
