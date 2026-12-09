@@ -19,88 +19,24 @@ public class Main {
         // p.setDisplayInformation(<MyClass>.class, new DisplayInformation(<Color>, "<ImageName>"));
 
         life();
-
-        //readFile();
     }
 
-    public static void life() {
-        int size = 15;
+    public static void life() throws Exception {
+        String filename = "data/Tema 1/t1-2fg.txt";
+
+        int size = getWorldSize(filename);
         int delay = 1000;
         int display_size = 800;
-        int amount = 10;
-        Random r = new Random();
-        Random r2 = new Random();
 
         Program p = new Program(size, display_size, delay);
         World world = p.getWorld();
 
-        Burrow burrow = new Burrow();
-        p.setDisplayInformation(Burrow.class, burrow.defaultDI); //Indsætter billede til ting, der skabes undervejs i programmets forløb / der kun skal sættes én af.
+        p.setDisplayInformation(Burrow.class, new Burrow().defaultDI); //Indsætter billede til ting, der skabes undervejs i programmets forløb.
+        p.setDisplayInformation(Grass.class, new Grass().defaultDI);
+        p.setDisplayInformation(Rabbit.class, new Rabbit().defaultDI);
+        p.setDisplayInformation(Wolf.class, new Wolf().defaultDI1);
 
-        Grass grass = new Grass();
-        p.setDisplayInformation(Grass.class, grass.defaultDI);
-
-        Location grassLocation = new Location(r.nextInt(size), r.nextInt(size));
-        world.setTile(grassLocation, grass); //Sætter græs på en tilfældig tile inden kaninerne sættes.
-
-        for(int i = 0; i < amount; i++) {
-            int x = r.nextInt(size);
-            int y = r.nextInt(size);
-            Location l = new Location(x, y);
-
-            while(!world.isTileEmpty(l) || world.containsNonBlocking(l)) {
-                x = r.nextInt(size);
-                y = r.nextInt(size);
-    
-                l = new Location(x, y);
-            }
-
-            Rabbit rabbit = new Rabbit();
-            p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
-            world.setTile(l, rabbit);
-
-
-
-            
-            Location l2 = new Location(r.nextInt(size), r.nextInt(size));
-             while(!world.isTileEmpty(l2) || world.containsNonBlocking(l2)) {
-                x = r.nextInt(size);
-                y = r.nextInt(size);
-    
-                l2 = new Location(x, y);
-            }
-            Wolf wolf = new Wolf();
-            p.setDisplayInformation(Wolf.class, wolf.defaultDI1);
-
-            world.setTile(l2, wolf);
-        }
-        
-
-        /* DisplayInformation diPerson = new DisplayInformation(Color.red);
-        DisplayInformation diDog = new DisplayInformation(Color.green);
-        p.setDisplayInformation(Person.class, diPerson);
-        p.setDisplayInformation(Dog.class, diDog);
-
-        List<Person> personList = new ArrayList<>();
-
-        for(int i = 0; i < amount; i++) {
-            int x = r.nextInt(size);
-            int y = r.nextInt(size);
-            Location l = new Location(x, y);
-
-            while(!world.isTileEmpty(l)) {
-                x = r.nextInt(size);
-                y = r.nextInt(size);
-
-                l = new Location(x, y);
-            }
-
-            Person person = new Person();
-
-            personList.add(person);
-
-            world.setTile(l, person);
-        } */
+        readFile(filename, world);
 
         p.show();
         for(int i = 0; i < 200; i++) {
@@ -110,24 +46,75 @@ public class Main {
 
     static FileReader in = null;
     static BufferedReader br = null;
-    public static void readFile() throws Exception {
-        try {
-            in = new FileReader("data/Tema 1/t1-1a.txt");
-            br = new BufferedReader(in);
+    public static void readFile(String filename, World world) throws IOException {
+        Random r = new Random();
+
+        try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            br.readLine();
 
             String line;
             while((line = br.readLine()) != null) {
-                System.out.println(line);
+                String[] object = line.trim().split("\\s+");
+                String type = object[0];
+                int amount = getRandomAmount(object[1]);
+
+                for(int i = 0; i < amount; i++) {
+                    Location l = new Location(r.nextInt(world.getSize()), r.nextInt(world.getSize()));
+                    
+                    while(true) {
+                        boolean canPlace;
+
+                        if(type.equals("grass") || type.equals("burrow")) {
+                            canPlace = !world.containsNonBlocking(l);
+                        } else {
+                            canPlace = world.isTileEmpty(l);
+                        }
+
+                        if(canPlace) {
+                            break;
+                        }
+
+                        l = new Location(r.nextInt(world.getSize()), r.nextInt(world.getSize()));
+                    }
+
+                    switch(type) {
+                        case "grass" -> world.setTile(l, new Grass());
+
+                        case "rabbit" -> world.setTile(l, new Rabbit());
+
+                        case "burrow" -> world.setTile(l, new Burrow());
+
+                        default -> throw new IllegalArgumentException("Unknown object type: " + type);
+                    }
+                }
             }
         } catch(IOException e) {
             System.out.println("Error message: " + e.getMessage());
         } finally {
-            if(in != null) {
-                in.close();
-            }
             if(br != null) {
                 br.close();
             }
+        }
+    }
+
+    public static int getRandomAmount(String amountString) {
+        Random r = new Random();
+
+        if(amountString.contains("-")) {
+            String[] amountInterval = amountString.split("-");
+
+            int min = Integer.parseInt(amountInterval[0]);
+            int max = Integer.parseInt(amountInterval[1]);
+
+            return r.nextInt(max - min + 1) + min;
+        }
+
+        return Integer.parseInt(amountString);
+    }
+
+    public static int getWorldSize(String filename) throws IOException {
+        try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            return Integer.parseInt(br.readLine().trim());
         }
     }
 }

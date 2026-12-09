@@ -3,17 +3,21 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class PersonTest {
     World w;
+    Program p;
     
     @BeforeEach 
     public void setUp() {
-        w = new World(2);
+        p = new Program(5, 800, 75);
+        w = new World(5);
     }
 
     @Test 
@@ -123,23 +127,119 @@ public class PersonTest {
         assertTrue(dogOwners >= 40);
     }
 
-    @Test 
-    public void burrowDoesNotExist() {
+    @Test
+    public void rabbitCanDigBurrow() {
+        World world = new World(5);
+        world.setDay();
+
+        Rabbit rabbit = new Rabbit();
+        Location location = new Location(2, 2);
+
+        world.setTile(location, rabbit);
+
+        for(int i = 0; i < 100; i++) {
+            rabbit.act(world);
+
+            if(rabbit.hasBurrow()) {
+                break;
+            }
+        }
+
+        assertTrue(rabbit.hasBurrow());
+        assertTrue(world.contains(rabbit.getBurrow()));
+    }
+
+    @Test
+    public void burrowHasPopulationLimit() {
+        Burrow burrow = new Burrow();
+
+        Rabbit[] rabbits = new Rabbit[9];
+
+        for(int i = 0; i < rabbits.length; i++) {
+            rabbits[i] = new Rabbit();
+        }
+
+        for(int i = 0; i < 8; i++) {
+            assertTrue(burrow.addRabbit(rabbits[i]));
+        }
+
+        assertFalse(burrow.addRabbit(rabbits[8]));
+        assertEquals(8, burrow.getInhabitants().size());
+    }
+
+    @Test
+    public void rabbitCanBeRemovedFromBurrow() {
+        Burrow burrow = new Burrow();
+        Rabbit rabbit = new Rabbit();
+
+        assertTrue(burrow.addRabbit(rabbit));
+
+        burrow.removeRabbit(rabbit);
+
+        assertFalse(burrow.getInhabitants().contains(rabbit));
+    }
+
+    @Test
+    public void rabbitsCanReproduce() {
+        Rabbit r1 = new Rabbit();
+        Rabbit r2 = new Rabbit();
+
+        r1.setAge(20);
+        r2.setAge(20);
+
+        w.setTile(new Location(2, 2), r1);
+        w.setTile(new Location(3, 2), r2);
+
+        r1.reproduce(w);
+
+        Set<Location> neighbours = w.getSurroundingTiles(new Location(2, 2));
+        int rabbitCount = 0;
+
+        for(Location location : neighbours) {
+            if(w.getTile(location) instanceof Rabbit) {
+                rabbitCount++;
+            }
+        }
+
+        assertEquals(2, rabbitCount, "Der skal være to voksne kaniner og én baby.");
+    }
+
+    @Test
+    public void rabbitReproductionAgeLimit() {
+        Rabbit r1 = new Rabbit();
+        Rabbit r2 = new Rabbit();
+
+        r1.setAge(5);
+        r2.setAge(5);
+
+        w.setTile(new Location(2, 2), r1);
+        w.setTile(new Location(3, 2), r2);
+
+        r1.reproduce(w);
+
+        Set<Location> neighbours = w.getSurroundingTiles(new Location(2, 2));
+        int rabbitCount = 0;
+
+        for(Location location : neighbours) {
+            if(w.getTile(location) instanceof Rabbit) {
+                rabbitCount++;
+            }
+        }
+
+        assertEquals(1, rabbitCount, "Der skal kun være én kanin i de nærliggende tiles.");
+    }
+
+    @Test
+    public void rabbitsCanShareBurrows() {
         Rabbit r = new Rabbit();
         Burrow b = new Burrow();
 
-        r.setBurrow(b);
+        w.setTile(new Location(2, 2), r);
+        w.setTile(new Location(3, 2), b);
 
-        Location l = new Location(0, 0);
-        Location l1 = new Location(1, 0);
+        r.tryToDigBurrow(w);
 
-        w.setDay();
-        w.setCurrentLocation(l);
-
-        w.setTile(l, r);
-        //w.setTile(l1, b);
-
-        assertFalse(w.isTileEmpty(l));
-        assertFalse(w.isTileEmpty(l1));
+        assertSame(b, r.getBurrow());
+        assertTrue(b.getInhabitants().contains(r));
     }
 }
