@@ -67,7 +67,7 @@ public class Rabbit implements Actor {
             seekBurrow(world);
         }
 
-        age++; // Kaninens age opdateres hvert step, kan ændres til hver day/night cycle for optimering, men ik sikker på om det er nødvendigt.
+        age++; // Kaninens age opdateres hvert step.
 
         if (hunger <= 0 || age >= 100) {
             die(world);

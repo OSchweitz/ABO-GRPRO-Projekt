@@ -22,7 +22,7 @@ public class Main {
     }
 
     public static void life() throws Exception {
-        String filename = "data/Tema 1/t1-2fg.txt";
+        String filename = "data/Tema 2/t2-1c.txt";
 
         int size = getWorldSize(filename);
         int delay = 1000;
@@ -83,6 +83,8 @@ public class Main {
                         case "rabbit" -> world.setTile(l, new Rabbit());
 
                         case "burrow" -> world.setTile(l, new Burrow());
+
+                        case "wolf" -> world.setTile(l, new Wolf());
 
                         default -> throw new IllegalArgumentException("Unknown object type: " + type);
                     }
