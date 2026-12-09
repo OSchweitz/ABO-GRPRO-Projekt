@@ -9,6 +9,8 @@ import java.util.Random;
 import java.util.Set;
 
 public class Wolf implements Actor {
+   
+
     int age;
     boolean alive = true;
     int hunger;
@@ -16,6 +18,10 @@ public class Wolf implements Actor {
     Burrow wolfburrow;
     DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small");
     DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf");
+    
+    //hunt linjerne håber dog at lortet virker, så en times lang tutorial. på hvordan det måske kunne laves.
+    private final Hunt hunt = new Hunt(Rabbit.class);
+    private static final int HowHungry_beforeHunt = 10;
 
 
 
@@ -30,32 +36,44 @@ public class Wolf implements Actor {
     }
 
    
-    void Agecomesforusall(World world, int age) { //Overvej at sætte den ned i act sammen med HungerGrows.
-        age = 0;
-        for (int i = 0; i < 100; i++) {
-            age++;
-        }
-
-        if(age == 100) {
-            alive = false; 
-            world.delete(this);
-        }
+    private boolean Agecomesforusall(World world) { //Overvej at sætte den ned i act sammen med HungerGrows.
+        age++;
+    if (age >= 200) {
+        alive = false;
+        world.delete(this);
+        return false;
+    }
+    return true;
     }
    
-    void HungerGrows(World world, int hunger ) { //Tjek Age-metoden.
-        hunger = 0;
-        for (int i = 0; i < 40; i++) {
-            hunger++;
-        }
+    private boolean HungerGrows(World world) { //Tjek Age-metoden.
+        hunger++;
 
-        if(hunger == 40) {
+        if(hunger >= 40) {
             alive = false; 
             world.delete(this);
+            return false;
         }
+        return true;
     }
 
     @Override
     public void act(World world) {
+
+        if (!Agecomesforusall(world) || !HungerGrows(world)) {
+        return;
+    }
+        if(hunger >= HowHungry_beforeHunt) {
+            Hunt.Outcome outcome = hunt.hunt(world, this);
+            if(outcome == Hunt.Outcome.Caught) {
+                hunger = 0;
+                return;
+            }
+            if(outcome == Hunt.Outcome.Moved) {
+                return;
+            }
+        }
+
         Location prevLocation = world.getLocation(this);
 
         Set<Location> neighbours = world.getEmptySurroundingTiles(prevLocation);

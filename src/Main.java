@@ -29,6 +29,7 @@ public class Main {
         int display_size = 800;
         int amount = 10;
         Random r = new Random();
+        Random r2 = new Random();
 
         Program p = new Program(size, display_size, delay);
         World world = p.getWorld();
@@ -55,12 +56,23 @@ public class Main {
             }
 
             Rabbit rabbit = new Rabbit();
-            Wolf wolf = new Wolf();
-
             p.setDisplayInformation(Rabbit.class, rabbit.defaultDI);
+            world.setTile(l, rabbit);
+
+
+
+            
+            Location l2 = new Location(r.nextInt(size), r.nextInt(size));
+             while(!world.isTileEmpty(l2) || world.containsNonBlocking(l2)) {
+                x = r.nextInt(size);
+                y = r.nextInt(size);
+    
+                l2 = new Location(x, y);
+            }
+            Wolf wolf = new Wolf();
             p.setDisplayInformation(Wolf.class, wolf.defaultDI1);
 
-            world.setTile(l, rabbit);
+            world.setTile(l2, wolf);
         }
         
 
