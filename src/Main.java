@@ -22,7 +22,7 @@ public class Main {
     }
 
     public static void life() throws Exception {
-        String filename = "data/Tema 1/t1-2fg.txt";
+        String filename = "data/Tema 2/tf2-4.txt";
 
         int size = getWorldSize(filename);
         int delay = 1000;
@@ -35,6 +35,8 @@ public class Main {
         p.setDisplayInformation(Grass.class, new Grass().defaultDI);
         p.setDisplayInformation(Rabbit.class, new Rabbit().defaultDI);
         p.setDisplayInformation(Wolf.class, new Wolf().defaultDI1);
+        p.setDisplayInformation(Bear.class, new Bear().defaultDI1);
+        p.setDisplayInformation(Bush.class, new Bush().berryDI);
 
         readFile(filename, world);
 
@@ -57,14 +59,26 @@ public class Main {
                 String[] object = line.trim().split("\\s+");
                 String type = object[0];
                 int amount = getRandomAmount(object[1]);
+                Location specifiedLocation = null;
+                if(object.length >= 3) {
+                    specifiedLocation = parseLocation(object[2], world.getSize());
+                }
+                java.util.List<Wolf> lineWolves = new java.util.ArrayList<>();
 
                 for(int i = 0; i < amount; i++) {
-                    Location l = new Location(r.nextInt(world.getSize()), r.nextInt(world.getSize()));
+                    Location l;
+                    if(specifiedLocation != null) {
+                        l = specifiedLocation;
+                        specifiedLocation = null;
+                    } else {
+                        l = new Location(r.nextInt(world.getSize()), r.nextInt(world.getSize()));
+                    }
                     
                     while(true) {
                         boolean canPlace;
 
-                        if(type.equals("grass") || type.equals("burrow")) {
+                        if(type.equals("grass") || type.equals("burrow")
+                                || type.equals("bush") || type.equals("berry")) {
                             canPlace = !world.containsNonBlocking(l);
                         } else {
                             canPlace = world.isTileEmpty(l);
@@ -84,8 +98,22 @@ public class Main {
 
                         case "burrow" -> world.setTile(l, new Burrow());
 
+                        case "wolf" -> {
+                            Wolf wolf = new Wolf();
+                            world.setTile(l, wolf);
+                            lineWolves.add(wolf);
+                        }
+
+                        case "bear" -> world.setTile(l, new Bear());
+
+                        case "bush", "berry" -> world.setTile(l, new Bush());
+
                         default -> throw new IllegalArgumentException("Unknown object type: " + type);
                     }
+                }
+
+                if(type.equals("wolf") && lineWolves.size() > 1) {
+                    new Wolf.WolfPack(lineWolves.toArray(new Wolf[0]));
                 }
             }
         } catch(IOException e) {
@@ -116,5 +144,25 @@ public class Main {
         try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
             return Integer.parseInt(br.readLine().trim());
         }
+    }
+
+    private static Location parseLocation(String text, int worldSize) {
+        if(text == null) {
+            return null;
+        }
+        String coordinates = text.trim();
+        if(coordinates.startsWith("(") && coordinates.endsWith(")") ) {
+            coordinates = coordinates.substring(1, coordinates.length() - 1);
+        }
+        String[] parts = coordinates.split(",");
+        if(parts.length != 2) {
+            return null;
+        }
+        int x = Integer.parseInt(parts[0].trim());
+        int y = Integer.parseInt(parts[1].trim());
+        if(x < 0 || y < 0 || x >= worldSize || y >= worldSize) {
+            throw new IllegalArgumentException("Coordinate outside world: (" + x + "," + y + ")");
+        }
+        return new Location(x, y);
     }
 }

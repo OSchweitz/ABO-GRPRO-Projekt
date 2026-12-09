@@ -12,13 +12,29 @@ public class Hunt {
         Caught
     }
 
-    private final Class<?> preyType; //Det her møj burde give os noget flexibilitet, så vi kan lave en generisk hunt, der kan bruges til både wolf og rabbit når de skal have mad
+    private final Class<?>[] preyTypes;
 
     public Hunt(Class<?> preyType) {
         if(preyType == null) {
             throw new IllegalArgumentException("Prey type cannot be null.");
         }
-        this.preyType = preyType;
+        this.preyTypes = new Class<?>[] { preyType };
+    }
+
+    public Hunt(Class<?>... preyTypes) {
+        if(preyTypes == null || preyTypes.length == 0) {
+            throw new IllegalArgumentException("At least one prey type is required.");
+        }
+        this.preyTypes = preyTypes.clone();
+    }
+
+    private boolean isPrey(Object object) {
+        for(Class<?> preyType : preyTypes) {
+            if(preyType != null && preyType.isInstance(object)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Outcome hunt(World world, Object hunter) {
@@ -27,7 +43,7 @@ public class Hunt {
 
         for(Map.Entry<Object, Location> entity : world.getEntities().entrySet()) {
             Location location = entity.getValue();
-            if(preyType.isInstance(entity.getKey()) && location != null) {
+            if(isPrey(entity.getKey()) && location != null) {
                 preyLocations.put(location, entity.getKey());
             }
         }
