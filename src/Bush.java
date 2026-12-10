@@ -13,7 +13,7 @@ import java.util.Set;
 public class Bush implements Actor, NonBlocking, DynamicDisplayInformationProvider {
     private int berries = 3;
     private int regrowthCooldown;
-    private final Random random = new Random();
+    private final Random r = new Random();
     public DisplayInformation defaultDI = new DisplayInformation(Color.magenta, "bush");
     public DisplayInformation berryDI = new DisplayInformation(Color.magenta, "bush-berries");
 
@@ -23,14 +23,25 @@ public class Bush implements Actor, NonBlocking, DynamicDisplayInformationProvid
             regrowthCooldown--;
         } else if(berries < 3) {
             berries++;
+            regrowthCooldown = 10;
         }
 
-        Location location = world.getLocation(this);
-        Set<Location> neighbours = world.getSurroundingTiles(location);
+        Location currentLocation = world.getLocation(this);
+
+        Set<Location> neighbours = world.getSurroundingTiles(currentLocation);
         List<Location> available = new ArrayList<>();
+
         for(Location neighbour : neighbours) {
-            if(world.isTileEmpty(neighbour)) {
+            if(world.isTileEmpty(neighbour) && !world.containsNonBlocking(neighbour)) {
                 available.add(neighbour);
+            }
+        }
+
+        double chanceOfBush = 0.1;
+        if(!available.isEmpty() && r.nextDouble() < chanceOfBush) { //Sæt ny busk som "nabo" til nuværende busk med 10% chance.
+            Location newBushLocation = available.get(r.nextInt(available.size()));
+            if(!world.containsNonBlocking(newBushLocation) && world.isTileEmpty(newBushLocation)) { //Tjek om der er et objekt i forvejen.
+                world.setTile(newBushLocation, new Bush());
             }
         }
     }
@@ -55,10 +66,6 @@ public class Bush implements Actor, NonBlocking, DynamicDisplayInformationProvid
     public void setBerryCount(int count) {
         berries = Math.max(0, Math.min(3, count));
     }
-
-    public void setRandom(Random random) {
-    //Er her mest for at kunne teste.  
-      }
 
     @Override
     public DisplayInformation getInformation() {

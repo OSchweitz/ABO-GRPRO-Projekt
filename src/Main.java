@@ -22,7 +22,7 @@ public class Main {
     }
 
     public static void life() throws Exception {
-        String filename = "data/Tema 2/tf2-4.txt";
+        String filename = "data/Tema 2/tf2-1.txt";
 
         int size = getWorldSize(filename);
         int delay = 1000;
@@ -36,7 +36,7 @@ public class Main {
         p.setDisplayInformation(Rabbit.class, new Rabbit().defaultDI);
         p.setDisplayInformation(Wolf.class, new Wolf().defaultDI1);
         p.setDisplayInformation(Bear.class, new Bear().defaultDI1);
-        p.setDisplayInformation(Bush.class, new Bush().berryDI);
+        p.setDisplayInformation(Bush.class, new Bush().defaultDI);
 
         readFile(filename, world);
 
@@ -46,8 +46,6 @@ public class Main {
         }
     }
 
-    static FileReader in = null;
-    static BufferedReader br = null;
     public static void readFile(String filename, World world) throws IOException {
         Random r = new Random();
 
@@ -58,7 +56,7 @@ public class Main {
             while((line = br.readLine()) != null) {
                 String[] object = line.trim().split("\\s+");
                 String type = object[0];
-                int amount = getRandomAmount(object[1]);
+                int amount = getRandomAmount(object[1], r);
                 Location specifiedLocation = null;
                 if(object.length >= 3) {
                     specifiedLocation = parseLocation(object[2], world.getSize());
@@ -116,18 +114,10 @@ public class Main {
                     new Wolf.WolfPack(lineWolves.toArray(new Wolf[0]));
                 }
             }
-        } catch(IOException e) {
-            System.out.println("Error message: " + e.getMessage());
-        } finally {
-            if(br != null) {
-                br.close();
-            }
         }
     }
 
-    public static int getRandomAmount(String amountString) {
-        Random r = new Random();
-
+    public static int getRandomAmount(String amountString, Random r) {
         if(amountString.contains("-")) {
             String[] amountInterval = amountString.split("-");
 

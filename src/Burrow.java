@@ -1,5 +1,4 @@
 import itumulator.executable.DisplayInformation;
-import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
@@ -7,19 +6,19 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Burrow implements Actor, NonBlocking, DynamicDisplayInformationProvider {
+public class Burrow implements Actor, NonBlocking {
     private final int populationLimit = 8; // Et hul kan ikke have flere end 8 kaniner. Eller ulve for den sags skyld :p
     private final List<Rabbit> inhabitants = new ArrayList<>();
     private final List<Wolf> wolves = new ArrayList<>();
     private Wolf.WolfPack pack;
     private boolean wolfBurrow;
     public DisplayInformation defaultDI = new DisplayInformation(Color.darkGray, "hole-small");
-    private final DisplayInformation wolfBurrowDI = new DisplayInformation(Color.darkGray, "hole");
+    public DisplayInformation wolfBurrowDI = new DisplayInformation(Color.darkGray, "hole");
 
-    @Override
+    /* @Override
     public DisplayInformation getInformation() {
         return wolfBurrow ? wolfBurrowDI : defaultDI;
-    }
+    } */
 
     @Override
     public void act(World world) {
@@ -48,16 +47,27 @@ public class Burrow implements Actor, NonBlocking, DynamicDisplayInformationProv
     }
 
     public boolean addWolf(Wolf wolf) {
-        if(wolf != null && wolves.size() < populationLimit && !wolves.contains(wolf)) {
-            wolves.add(wolf);
-            wolfBurrow = true;
-            wolf.setBurrow(this);
-            if(pack == null) {
-                pack = wolf.getPack();
-            }
-            return true;
+        if(wolf == null || wolves.size() >= populationLimit || wolves.contains(wolf)) {
+            return false;
         }
-        return false;
+
+        if(pack == null) {
+            pack = wolf.getPack();
+        }
+
+        if(pack != null && wolf.getPack() == null) {
+            wolf.setPack(pack);
+        }
+
+        if(pack != wolf.getPack()) {
+            return false;
+        }
+
+        wolves.add(wolf);
+        wolfBurrow = true;
+        wolf.setBurrow(this);
+
+        return true;
     }
 
     public void removeWolf(Wolf wolf) {

@@ -1,5 +1,4 @@
 import itumulator.executable.DisplayInformation;
-import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
@@ -8,24 +7,26 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-public class Rabbit implements Actor {
-    int age = 0; // Age er regnet i hvor mange steps kaninen har levet.
-    int hunger = 100;
+public class Rabbit extends Animal {
     int energy = 100;
     int reproductionCooldown = 0;
-    boolean alive = true;
     Burrow burrow;
     private final Random r = new Random();
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
+    public Rabbit() {
+        super(100, 40);
+    }
+
     @Override
     public void act(World world) {
+        if(!updateAge(world) || !updateHunger(world)) {
+            return;
+        }
+
         //Energiniveauet er baseret på kaninens alder.
         energy = Math.max(0, 100 - age);
-        
-        //Kaninerne skal blive lidt sultne for hvert step (størstedelen mister de efter move, som sker senere).
-        hunger--;
         
         if(reproductionCooldown > 0) {
             reproductionCooldown--;
@@ -59,19 +60,12 @@ public class Rabbit implements Actor {
                 if(!list.isEmpty() && r.nextInt(100) < energy) { //Kaninernes sandsynlighed for at bevæge sig falder med alderen (tjek hvordan variablen energy udregnes).
                     Location nextLocation = list.get(r.nextInt(list.size()));
                     world.move(this, nextLocation);
-                    //Kaninerne bruger yderligere 5 hunger på at bevæge sig.
-                    hunger -= 5;
+                    //Kaninerne bliver mere sultne, når de bevæger sig.
+                    increaseHunger(5);
                 }
             }
         } else {
             seekBurrow(world);
-        }
-
-        age++; // Kaninens age opdateres hvert step, kan ændres til hver day/night cycle for optimering, men ik sikker på om det er nødvendigt.
-
-        if (hunger <= 0 || age >= 100) {
-            die(world);
-            return;
         }
     }
 
@@ -141,7 +135,7 @@ public class Rabbit implements Actor {
 
             if(world.isTileEmpty(newLocation)) {
                 world.move(this, newLocation);
-                hunger -= 5;
+                increaseHunger(5);
 
                 //Fjern kaninerne, når de står på deres burrow.
                 if(newLocation.equals(burrowLocation)) {
@@ -176,7 +170,7 @@ public class Rabbit implements Actor {
     //Metode så kaniner kan parre sig.
     void reproduce(World world) {
         //Aldersgrænse og de skal have spist nok inden da.
-        if(age < 10 || hunger < 50 || reproductionCooldown > 0) {
+        if(age < 10 || hunger > 20 || reproductionCooldown > 0) {
             return;
         }
 
@@ -189,7 +183,7 @@ public class Rabbit implements Actor {
 
             if(object instanceof Rabbit partner) {
 
-                if(partner.age >= 10 && partner.hunger >= 50 && partner.reproductionCooldown == 0) {
+                if(partner.age >= 10 && partner.hunger <= 20 && partner.reproductionCooldown == 0) {
                     Set<Location> emptyTiles = world.getEmptySurroundingTiles(currentLocation);
                     List<Location> list = new ArrayList<>(emptyTiles);
 
@@ -199,8 +193,8 @@ public class Rabbit implements Actor {
 
                         world.setTile(babyLocation, baby);
 
-                        hunger -= 20;
-                        partner.hunger -= 20;
+                        increaseHunger(10);
+                        partner.increaseHunger(10);
 
                         reproductionCooldown = World.getTotalDayDuration();
                         partner.reproductionCooldown = World.getTotalDayDuration();
@@ -212,18 +206,12 @@ public class Rabbit implements Actor {
         }
     }
 
-    void die(World world) { // Ved ik om det er nødvendigt at have det her som en metode, men bruger det her indtil videre
-        alive = false;
-
-        if(hasBurrow()) {
+    @Override
+    protected void onDeath(World world) {
+        if(burrow != null) {
             burrow.removeRabbit(this);
+            burrow = null;
         }
-
-        world.delete(this);
-    }
-    
-    public boolean isAlive() {
-        return alive;
     }
 
     public boolean hasBurrow() {
@@ -242,17 +230,9 @@ public class Rabbit implements Actor {
         this.age = age;
     }
 
-    public int getAge() {
-        return age;
-    }
-
-    public int getHunger() {
-        return hunger;
-    }
-
     public void eatGrass() {
-        //Sætter grænsen på hunger til 100, så kaninerne ikke kan overspise.
-        hunger = Math.min(100, hunger + 10);
+        //Kalder superklassens - Animal.java - reduceHunger-metode.
+        reduceHunger(10);
     }
 
     void eatGrass(World world, Location location) {

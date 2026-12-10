@@ -38,6 +38,10 @@ public class Hunt {
     }
 
     public Outcome hunt(World world, Object hunter) {
+        return hunt(world, hunter, null);
+    }
+
+    public Outcome hunt(World world, Object hunter, Territory territory) {
         Location start = world.getLocation(hunter);
         Map<Location, Object> preyLocations = new HashMap<>();
 
@@ -61,17 +65,28 @@ public class Hunt {
             Location current = locations.remove();
 
             for(Location neighbour : world.getSurroundingTiles(current)) {
+                if(territory != null && !territory.contains(neighbour)) {
+                    continue;
+                }
+
                 Object prey = preyLocations.get(neighbour);
+
                 if(prey != null) {
                     if(current.equals(start)) {
-                        world.delete(prey);
+                        if(prey instanceof Edible edible) {
+                            edible.onEaten(world);
+                        } else {
+                            world.delete(prey);
+                        }
+
                         return Outcome.Caught;
                     }
 
                     world.move(hunter, firstSteps.get(current));
+
                     return Outcome.Moved;
                 }
-
+                
                 if(world.isTileEmpty(neighbour) && !firstSteps.containsKey(neighbour)) {
                     firstSteps.put(neighbour, current.equals(start) ? neighbour : firstSteps.get(current));
                     locations.add(neighbour);
