@@ -24,7 +24,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     DisplayInformation defaultDI4 = new DisplayInformation(Color.gray, "wolf-sleeping");
 
     public Wolf() {
-        super(350, 150);
+        super(100, 150);
     }
 
     @Override

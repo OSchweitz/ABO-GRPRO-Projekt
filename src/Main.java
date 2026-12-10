@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Random;
 
 public class Main {
-    private static final String DEFAULT_SCENARIO = "data/Tema 1/t1-1c.txt";
+    private static final String DEFAULT_SCENARIO = "data/Tema 3/t3-2ab.txt";
 
     public static void main(String[] args) throws Exception {
         //int size = 5;
@@ -74,7 +74,7 @@ public class Main {
                 if(object.length < 2) {
                     throw new IllegalArgumentException("Invalid input line: " + line);
                 }
-                
+
                 String type = object[0].toLowerCase(java.util.Locale.ROOT);
 
                 if(type.equals("carcass") && object.length >= 3 && object[1].equalsIgnoreCase("fungi")) {

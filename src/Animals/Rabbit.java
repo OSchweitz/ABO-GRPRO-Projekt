@@ -19,7 +19,7 @@ public class Rabbit extends Animal {
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
     public Rabbit() {
-        super(100, 80);
+        super(75, 80);
     }
 
     @Override
@@ -63,8 +63,6 @@ public class Rabbit extends Animal {
                 if(!list.isEmpty() && r.nextInt(100) < energy) { //Kaninernes sandsynlighed for at bevæge sig falder med alderen (tjek hvordan variablen energy udregnes).
                     Location nextLocation = list.get(r.nextInt(list.size()));
                     world.move(this, nextLocation);
-                    //Kaninerne bliver mere sultne, når de bevæger sig.
-                    increaseHunger(5);
                 }
             }
         } else {
@@ -137,7 +135,6 @@ public class Rabbit extends Animal {
 
             if(world.isTileEmpty(newLocation)) {
                 world.move(this, newLocation);
-                increaseHunger(5);
 
                 //Fjern kaninerne, når de står på deres burrow.
                 if(newLocation.equals(burrowLocation)) {
@@ -172,7 +169,7 @@ public class Rabbit extends Animal {
     //Metode så kaniner kan parre sig.
     public void reproduce(World world) {
         //Aldersgrænse og de skal have spist nok inden da.
-        if(age < 10 || hunger > 20 || reproductionCooldown > 0) {
+        if(age < 10 || hunger > 10 || reproductionCooldown > 0) {
             return;
         }
 
@@ -185,7 +182,7 @@ public class Rabbit extends Animal {
 
             if(object instanceof Rabbit partner) {
 
-                if(partner.age >= 10 && partner.hunger <= 20 && partner.reproductionCooldown == 0) {
+                if(partner.age >= 10 && partner.hunger <= 10 && partner.reproductionCooldown == 0) {
                     Set<Location> emptyTiles = world.getEmptySurroundingTiles(currentLocation);
                     List<Location> list = new ArrayList<>(emptyTiles);
 

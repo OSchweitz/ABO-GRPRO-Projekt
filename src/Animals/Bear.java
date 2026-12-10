@@ -21,7 +21,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     int reproductionCooldown = 0;
 
     public Bear() {
-        super(400, 200);
+        super(125, 200);
     }
 
     @Override

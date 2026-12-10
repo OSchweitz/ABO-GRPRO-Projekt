@@ -3,14 +3,13 @@ package Animals;
 Tænkte det ville være bedst at lave ene ny fil så det var mere overskueligt.
 håber at dyr der dør gør det ordentligt nu.
 */
+import Plants.Fungi;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
-
-import Plants.Fungi;
 
 public class Carcass implements Actor, Edible, DynamicDisplayInformationProvider {
     private int meatAmount;
@@ -50,7 +49,9 @@ public class Carcass implements Actor, Edible, DynamicDisplayInformationProvider
             world.delete(this);
 
             if(hasFungi) {
-                world.setTile(location, new Fungi(calculateFungiLifetime()));
+                if(!world.containsNonBlocking(location)) {
+                    world.setTile(location, new Fungi(calculateFungiLifetime()));
+                }
             }
         }
     }
