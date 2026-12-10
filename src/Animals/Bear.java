@@ -21,7 +21,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     int reproductionCooldown = 0;
 
     public Bear() {
-        super(200, 40);
+        super(400, 200);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial på hvordan det måske kunne laves.
     private final Hunt hunt = new Hunt(Rabbit.class, Wolf.class, Carcass.class);
-    private static final int HowHungry_beforeHunt = 10;
+    private static final int HowHungry_beforeHunt = 100;
     private final Territory territory = new Territory(3);
 
     @Override
@@ -62,7 +62,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
             Hunt.Outcome outcome = hunt.hunt(world, this, territory);
 
             if(outcome == Hunt.Outcome.Caught) {
-                reduceHunger(10);
+                reduceHunger(100);
                 return;
             }
 

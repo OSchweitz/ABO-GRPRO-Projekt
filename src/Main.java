@@ -88,9 +88,7 @@ public class Main {
                     continue;
                 }
 
-                if(type.equals("cordyceps")) {
-                    continue;
-                }
+
 
                 int amount = getRandomAmount(object[1], r);
                 Location specifiedLocation = null;

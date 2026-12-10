@@ -24,7 +24,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     DisplayInformation defaultDI4 = new DisplayInformation(Color.gray, "wolf-sleeping");
 
     public Wolf() {
-        super(200, 40);
+        super(350, 150);
     }
 
     @Override
@@ -37,7 +37,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial. på hvordan det måske kunne laves.
     private final Hunt hunt = new Hunt(Rabbit.class, Carcass.class);
-    private static final int HUNGER_BEFORE_HUNT = 10;
+    private static final int HUNGER_BEFORE_HUNT = 75;
     private final Territory territory = new Territory(3);
      
 
@@ -78,7 +78,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         if(hunger >= HUNGER_BEFORE_HUNT) {
             Hunt.Outcome outcome = hunt.hunt(world, this);
             if(outcome == Hunt.Outcome.Caught) {
-                reduceHunger(10);
+                reduceHunger(75);
                 return;
             }
             if(outcome == Hunt.Outcome.Moved || outcome == Hunt.Outcome.Killed) {
