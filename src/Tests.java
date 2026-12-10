@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class PersonTest {
+public class Tests {
     World w;
     Program p;
     
@@ -241,5 +241,123 @@ public class PersonTest {
 
         assertSame(b, r.getBurrow());
         assertTrue(b.getInhabitants().contains(r));
+    }
+        @Test
+    public void hunterMovesTowardMatchingPrey() {
+        World world = new World(5);
+        Wolf wolf = new Wolf();
+        Rabbit rabbit = new Rabbit();
+        Location wolfStart = new Location(0, 0);
+
+        world.setTile(wolfStart, wolf);
+        world.setTile(new Location(4, 4), rabbit);
+
+        Hunt.Outcome outcome = new Hunt(Rabbit.class).hunt(world, wolf);
+
+        assertEquals(Hunt.Outcome.Moved, outcome);
+        assertEquals(new Location(1, 1), world.getLocation(wolf));
+        assertEquals(new Location(4, 4), world.getLocation(rabbit));
+    }
+
+    @Test
+    public void WolfvRabbit_when_Hungry() {
+        World world = new World(5);
+        Wolf wolf = new Wolf();
+        Rabbit rabbit = new Rabbit();
+
+        wolf.hunger = 9;
+        world.setTile(new Location(1, 1), wolf);
+        world.setTile(new Location(2, 1), rabbit);
+
+        wolf.act(world);
+
+        assertFalse(world.contains(rabbit));
+        assertEquals(10, wolf.hunger);
+        assertNotNull(world.getTile(new Location(2, 1)));
+        assertEquals(1, ((Carcass) world.getTile(new Location(2, 1))).getMeatAmount());
+    }
+
+    @Test
+    public void EatTheRich() {
+        World world = new World(5);
+        Wolf wolf = new Wolf();
+        Rabbit rabbit = new Rabbit();
+        Location carcassLocation = new Location(2, 1);
+        world.setTile(new Location(1, 1), wolf);
+        world.setTile(carcassLocation, rabbit);
+        Hunt hunt = new Hunt(Rabbit.class, Carcass.class);
+
+        assertEquals(Hunt.Outcome.Killed, hunt.hunt(world, wolf));
+        Carcass carcass = (Carcass) world.getTile(carcassLocation);
+        assertEquals(1, carcass.getMeatAmount());
+
+        assertEquals(Hunt.Outcome.Caught, hunt.hunt(world, wolf));
+        assertFalse(world.contains(carcass));
+    }
+
+    @Test
+    public void wolfAndBearEatCarcasses() {
+        World world = new World(5);
+        Wolf wolf = new Wolf();
+        Bear bear = new Bear();
+        Carcass wolfFood = new Carcass(1);
+        Carcass bearFood = new Carcass(1);
+        wolf.hunger = 9;
+        bear.hunger = 9;
+        world.setTile(new Location(0, 0), wolf);
+        world.setTile(new Location(1, 0), wolfFood);
+        world.setTile(new Location(3, 3), bear);
+        world.setTile(new Location(4, 3), bearFood);
+
+        wolf.act(world);
+        bear.act(world);
+
+        assertFalse(world.contains(wolfFood));
+        assertFalse(world.contains(bearFood));
+        assertEquals(0, wolf.hunger);
+        assertEquals(0, bear.hunger);
+    }
+
+    @Test
+    public void animalDeathCreatesCarcassWithMeatBasedOnAnimalSize() {
+        World world = new World(3);
+        Bear bear = new Bear();
+        bear.age = 20;
+        Location location = new Location(1, 1);
+        world.setTile(location, bear);
+
+        bear.onEaten(world);
+
+        assertEquals(3, ((Carcass) world.getTile(location)).getMeatAmount());
+    }
+
+    @Test
+    public void hiddenRabbitLeavesCarcassAtItsBurrow() {
+        World world = new World(3);
+        Burrow burrow = new Burrow();
+        Rabbit rabbit = new Rabbit();
+        Location burrowLocation = new Location(1, 1);
+        Location rabbitLocation = new Location(1, 2);
+        world.setTile(burrowLocation, burrow);
+        world.setTile(rabbitLocation, rabbit);
+        burrow.addRabbit(rabbit);
+        rabbit.setBurrow(burrow);
+        world.remove(rabbit);
+
+        rabbit.onEaten(world);
+
+        assertEquals(1, ((Carcass) world.getTile(burrowLocation)).getMeatAmount());
+    }
+
+    @Test
+    public void wolfMovesWhenThereIsNoPrey() {
+        World world = new World(5);
+        Wolf wolf = new Wolf();
+        Location start = new Location(2, 2);
+        world.setTile(start, wolf);
+
+        wolf.act(world);
+
+        assertNotEquals(start, world.getLocation(wolf));
     }
 }

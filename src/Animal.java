@@ -1,4 +1,5 @@
 import itumulator.simulator.Actor;
+import itumulator.world.Location;
 import itumulator.world.World;
 
 public abstract class Animal implements Actor, Edible {
@@ -49,9 +50,22 @@ public abstract class Animal implements Actor, Edible {
             return;
         }
 
+        Location deathLocation = getDeathLocation(world);
         alive = false;
         onDeath(world);
         world.delete(this);
+
+        if(deathLocation != null) {
+            world.setTile(deathLocation, new Carcass(getMeatAmount()));
+        }
+    }
+
+    protected Location getDeathLocation(World world) {
+        return world.isOnTile(this) ? world.getLocation(this) : null;
+    }
+
+    protected int getMeatAmount() {
+        return 1;
     }
 
     protected void onDeath(World world) {

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.Random;
 
 public class Main {
+    static final String DEFAULT_SCENARIO = "data/Tema 2/tf2-4.txt";
 
     public static void main(String[] args) throws Exception {
         //int size = 5;
@@ -22,7 +23,7 @@ public class Main {
     }
 
     public static void life() throws Exception {
-        String filename = "data/Tema 2/tf2-1.txt";
+        String filename = DEFAULT_SCENARIO;
 
         int size = getWorldSize(filename);
         int delay = 1000;
@@ -37,6 +38,7 @@ public class Main {
         p.setDisplayInformation(Wolf.class, new Wolf().defaultDI1);
         p.setDisplayInformation(Bear.class, new Bear().defaultDI1);
         p.setDisplayInformation(Bush.class, new Bush().defaultDI);
+        p.setDisplayInformation(Carcass.class, new Carcass().defaultDI);
 
         readFile(filename, world);
 
@@ -55,7 +57,7 @@ public class Main {
             String line;
             while((line = br.readLine()) != null) {
                 String[] object = line.trim().split("\\s+");
-                String type = object[0];
+                String type = object[0].toLowerCase(java.util.Locale.ROOT);
                 int amount = getRandomAmount(object[1], r);
                 Location specifiedLocation = null;
                 if(object.length >= 3) {
@@ -103,6 +105,8 @@ public class Main {
                         }
 
                         case "bear" -> world.setTile(l, new Bear());
+
+                        case "carcass" -> world.setTile(l, new Carcass());
 
                         case "bush", "berry" -> world.setTile(l, new Bush());
 

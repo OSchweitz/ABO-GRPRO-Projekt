@@ -14,6 +14,8 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     DisplayInformation defaultDI1 = new DisplayInformation(Color.orange, "bear-small");
     DisplayInformation defaultDI2 = new DisplayInformation(Color.orange, "bear");
     DisplayInformation defaultDI3 = new DisplayInformation(Color.orange, "bear-small-sleeping");
+    DisplayInformation defaultDI4 = new DisplayInformation(Color.orange, "bear-sleeping");
+    private boolean sleeping;
     int reproductionCooldown = 0;
 
     public Bear() {
@@ -22,11 +24,14 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
 
     @Override
     public DisplayInformation getInformation() {
+        if(sleeping) {
+            return age < 20 ? defaultDI3 : defaultDI4;
+        }
         return age < 20 ? defaultDI1 : defaultDI2;
     }
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial på hvordan det måske kunne laves.
-    private final Hunt hunt = new Hunt(Rabbit.class, Wolf.class);
+    private final Hunt hunt = new Hunt(Rabbit.class, Wolf.class, Carcass.class);
     private static final int HowHungry_beforeHunt = 10;
     private final Territory territory = new Territory(3);
 
@@ -40,6 +45,12 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
             reproductionCooldown--;
         }
 
+        if(world.isNight()) {
+            sleeping = true;
+            return;
+        }
+        sleeping = false;
+
         territory.establish(world, this);
 
         eatBerries(world);
@@ -49,17 +60,23 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
             Hunt.Outcome outcome = hunt.hunt(world, this, territory);
 
             if(outcome == Hunt.Outcome.Caught) {
-                hunger = 0;
+                reduceHunger(10);
                 return;
             }
 
-            if(outcome == Hunt.Outcome.Moved) {
+            if(outcome == Hunt.Outcome.Moved || outcome == Hunt.Outcome.Killed) {
                 return;
             }
         }
 
         territory.moveWithin(world, this, r);
     }
+
+    @Override
+    protected int getMeatAmount() {
+        return age < 20 ? 2 : 3;
+    }
+
     //Tyv stjålet fra Rabbit.
     void reproduce(World world) {
         //Aldersgrænse og de skal have spist nok inden da.

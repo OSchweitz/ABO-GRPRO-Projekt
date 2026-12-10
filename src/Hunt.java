@@ -9,7 +9,8 @@ public class Hunt {
     public enum Outcome {
         No_Prey,
         Moved,
-        Caught
+        Caught,
+        Killed
     }
 
     private final Class<?>[] preyTypes;
@@ -79,7 +80,7 @@ public class Hunt {
                             world.delete(prey);
                         }
 
-                        return Outcome.Caught;
+                        return prey instanceof Animal ? Outcome.Killed : Outcome.Caught;
                     }
 
                     world.move(hunter, firstSteps.get(current));

@@ -214,6 +214,19 @@ public class Rabbit extends Animal {
         }
     }
 
+    @Override
+    protected Location getDeathLocation(World world) {
+        if(world.isOnTile(this)) {
+            return world.getLocation(this);
+        }
+        return burrow == null ? null : world.getLocation(burrow);
+    }
+
+    @Override
+    protected int getMeatAmount() {
+        return 1;
+    }
+
     public boolean hasBurrow() {
         return burrow != null;
     }

@@ -16,6 +16,9 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     private int reproductionCooldown;
     DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small");
     DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf");
+    DisplayInformation defaultDI3 = new DisplayInformation(Color.gray, "wolf-small-sleeping");
+    DisplayInformation defaultDI4 = new DisplayInformation(Color.gray, "wolf-sleeping");
+    private boolean sleeping;
 
     public Wolf() {
         super(200, 40);
@@ -23,11 +26,14 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
 
     @Override
     public DisplayInformation getInformation() {
+        if(sleeping) {
+            return age < 10 ? defaultDI3 : defaultDI4;
+        }
         return age < 10 ? defaultDI1 : defaultDI2;
     }
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial. på hvordan det måske kunne laves.
-    private final Hunt hunt = new Hunt(Rabbit.class);
+    private final Hunt hunt = new Hunt(Rabbit.class, Carcass.class);
     private static final int HowHungry_beforeHunt = 10;
     private final Territory territory = new Territory(3);
      
@@ -52,6 +58,10 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
             reproductionCooldown--;
         }
 
+        if(handleSleep(world)) {
+            return;
+        }
+
         interactWithWolves(world);
         if(!alive || !world.contains(this)) {
             return;
@@ -65,15 +75,113 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         if(hunger >= HowHungry_beforeHunt) {
             Hunt.Outcome outcome = hunt.hunt(world, this);
             if(outcome == Hunt.Outcome.Caught) {
-                hunger = 0;
+                reduceHunger(10);
                 return;
             }
-            if(outcome == Hunt.Outcome.Moved) {
+            if(outcome == Hunt.Outcome.Moved || outcome == Hunt.Outcome.Killed) {
                 return;
             }
         }
 
         territory.moveWithin(world, this, r);
+    }
+
+    private boolean handleSleep(World world) {
+        if(world.isDay()) {
+            if(!world.isOnTile(this)) {
+                if(!hasBurrow()) {
+                    return true;
+                }
+
+                Location denLocation = world.getLocation(wolfDen);
+                List<Location> exits = new ArrayList<>(world.getEmptySurroundingTiles(denLocation));
+                if(exits.isEmpty()) {
+                    return true;
+                }
+
+                world.setTile(exits.get(r.nextInt(exits.size())), this);
+                sleeping = false;
+                return true;
+            }
+
+            sleeping = false;
+            return false;
+        }
+
+        if(!world.isOnTile(this)) {
+            sleeping = true;
+            return true;
+        }
+
+        if(!hasBurrow()) {
+            sleeping = true;
+            return true;
+        }
+
+        Location current = world.getLocation(this);
+        Location denLocation = world.getLocation(wolfDen);
+        int currentDistance = distance(current, denLocation);
+
+        if(age < 10) {
+            if(currentDistance <= 1) {
+                world.remove(this);
+                sleeping = true;
+                return true;
+            }
+
+            moveOneStepToward(world, current, denLocation, true);
+            return true;
+        }
+
+        if(currentDistance <= 1) {
+            sleeping = true;
+            return true;
+        }
+
+        moveOneStepToward(world, current, denLocation, false);
+        sleeping = false;
+        return true;
+    }
+
+    @Override
+    protected Location getDeathLocation(World world) {
+        if(world.isOnTile(this)) {
+            return world.getLocation(this);
+        }
+        return wolfDen == null ? null : world.getLocation(wolfDen);
+    }
+
+    @Override
+    protected int getMeatAmount() {
+        return age < 10 ? 1 : 2;
+    }
+
+    private void moveOneStepToward(World world, Location current, Location denLocation, boolean allowDenTile) {
+        List<Location> destinations = new ArrayList<>();
+        int bestDistance = distance(current, denLocation);
+
+        for(Location location : world.getEmptySurroundingTiles(current)) {
+            int candidateDistance = distance(location, denLocation);
+            if(candidateDistance < bestDistance && (allowDenTile || candidateDistance > 0)) {
+                bestDistance = candidateDistance;
+                destinations.clear();
+                destinations.add(location);
+            } else if(candidateDistance == bestDistance
+                    && candidateDistance < distance(current, denLocation)
+                    && (allowDenTile || candidateDistance > 0)) {
+                destinations.add(location);
+            }
+        }
+
+        if(!destinations.isEmpty()) {
+            world.move(this, destinations.get(r.nextInt(destinations.size())));
+        }
+    }
+
+    private int distance(Location first, Location second) {
+        return Math.max(
+                Math.abs(first.getX() - second.getX()),
+                Math.abs(first.getY() - second.getY()));
     }
 
     public static class WolfPack {
