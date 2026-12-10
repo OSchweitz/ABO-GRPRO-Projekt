@@ -19,7 +19,7 @@ public class Rabbit extends Animal {
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
     public Rabbit() {
-        super(200, 80);
+        super(100, 80);
     }
 
     @Override
