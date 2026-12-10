@@ -1,4 +1,5 @@
 package Animals;
+import Plants.Grass;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -7,8 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-
-import Plants.Grass;
 
 public class Rabbit extends Animal {
     int energy = 100;

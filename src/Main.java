@@ -1,11 +1,3 @@
-import itumulator.executable.Program;
-import itumulator.world.Location;
-import itumulator.world.World;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.Random;
-
 import Animals.Bear;
 import Animals.Burrow;
 import Animals.Carcass;
@@ -14,9 +6,16 @@ import Animals.Wolf;
 import Plants.Bush;
 import Plants.Fungi;
 import Plants.Grass;
+import itumulator.executable.Program;
+import itumulator.world.Location;
+import itumulator.world.World;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Random;
 
 public class Main {
-    private static final String DEFAULT_SCENARIO = "data/Tema 3/t3-2ab.txt";
+    private static final String DEFAULT_SCENARIO = "data/Tema 1/t1-1c.txt";
 
     public static void main(String[] args) throws Exception {
         //int size = 5;
@@ -66,7 +65,16 @@ public class Main {
 
             String line;
             while((line = br.readLine()) != null) {
+                if(line.trim().isEmpty()) {
+                    continue;
+                }
+
                 String[] object = line.trim().split("\\s+");
+
+                if(object.length < 2) {
+                    throw new IllegalArgumentException("Invalid input line: " + line);
+                }
+                
                 String type = object[0].toLowerCase(java.util.Locale.ROOT);
 
                 if(type.equals("carcass") && object.length >= 3 && object[1].equalsIgnoreCase("fungi")) {
