@@ -1,3 +1,4 @@
+package Animals;
 /*Dynamiske billeder bruges til at skabe forskel mellem de døde dyr.
 Tænkte det ville være bedst at lave ene ny fil så det var mere overskueligt.
 håber at dyr der dør gør det ordentligt nu.
@@ -8,6 +9,8 @@ import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
+
+import Plants.Fungi;
 
 public class Carcass implements Actor, Edible, DynamicDisplayInformationProvider {
     private int meatAmount;

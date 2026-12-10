@@ -1,3 +1,5 @@
+package Animals;
+import Plants.Bush;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;

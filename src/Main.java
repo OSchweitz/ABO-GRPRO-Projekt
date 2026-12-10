@@ -6,6 +6,15 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Random;
 
+import Animals.Bear;
+import Animals.Burrow;
+import Animals.Carcass;
+import Animals.Rabbit;
+import Animals.Wolf;
+import Plants.Bush;
+import Plants.Fungi;
+import Plants.Grass;
+
 public class Main {
     private static final String DEFAULT_SCENARIO = "data/Tema 3/t3-2ab.txt";
 
@@ -35,8 +44,8 @@ public class Main {
         p.setDisplayInformation(Burrow.class, new Burrow().defaultDI); //Indsætter billede til ting, der skabes undervejs i programmets forløb.
         p.setDisplayInformation(Grass.class, new Grass().defaultDI);
         p.setDisplayInformation(Rabbit.class, new Rabbit().defaultDI);
-        p.setDisplayInformation(Wolf.class, new Wolf().defaultDI1);
-        p.setDisplayInformation(Bear.class, new Bear().defaultDI1);
+        p.setDisplayInformation(Wolf.class, new Wolf().getInformation());
+        p.setDisplayInformation(Bear.class, new Bear().getInformation());
         p.setDisplayInformation(Bush.class, new Bush().defaultDI);
         p.setDisplayInformation(Carcass.class, new Carcass().defaultDI);
         p.setDisplayInformation(Fungi.class, new Fungi().defaultDI);

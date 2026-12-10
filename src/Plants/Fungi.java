@@ -1,3 +1,4 @@
+package Plants;
 
 import itumulator.executable.DisplayInformation;
 import itumulator.simulator.Actor;
@@ -8,6 +9,8 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+
+import Animals.Carcass;
 
 public class Fungi implements Actor, NonBlocking {
     private final Random r = new Random();

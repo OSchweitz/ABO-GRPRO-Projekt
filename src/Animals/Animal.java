@@ -1,3 +1,4 @@
+package Animals;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -85,7 +86,15 @@ public abstract class Animal implements Actor, Edible {
         return age;
     }
 
+    public void setAge(int age) {
+        this.age = age;
+    }
+
     public int getHunger() {
         return hunger;
+    }
+
+    public void setHunger(int hunger) {
+        this.hunger = hunger;
     }
 }

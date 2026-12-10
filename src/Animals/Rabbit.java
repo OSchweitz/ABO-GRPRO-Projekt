@@ -1,3 +1,4 @@
+package Animals;
 import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -6,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+
+import Plants.Grass;
 
 public class Rabbit extends Animal {
     int energy = 100;
@@ -70,7 +73,7 @@ public class Rabbit extends Animal {
         }
     }
 
-    void tryToDigBurrow(World world) {
+    public void tryToDigBurrow(World world) {
         //Stop metoden, hvis kaninen er tilknyttet en burrow.
         if(hasBurrow()) {
             return;
@@ -168,7 +171,7 @@ public class Rabbit extends Animal {
     }
 
     //Metode så kaniner kan parre sig.
-    void reproduce(World world) {
+    public void reproduce(World world) {
         //Aldersgrænse og de skal have spist nok inden da.
         if(age < 10 || hunger > 20 || reproductionCooldown > 0) {
             return;

@@ -1,3 +1,4 @@
+package Animals;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.util.ArrayDeque;
