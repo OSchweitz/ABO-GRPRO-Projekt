@@ -14,11 +14,13 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     Burrow wolfDen;
     private WolfPack pack;
     private int reproductionCooldown;
+    private boolean sleeping;
+    private static final double BURROW_CHANCE = 0.25;
+
     DisplayInformation defaultDI1 = new DisplayInformation(Color.gray, "wolf-small");
     DisplayInformation defaultDI2 = new DisplayInformation(Color.gray, "wolf");
     DisplayInformation defaultDI3 = new DisplayInformation(Color.gray, "wolf-small-sleeping");
     DisplayInformation defaultDI4 = new DisplayInformation(Color.gray, "wolf-sleeping");
-    private boolean sleeping;
 
     public Wolf() {
         super(200, 40);
@@ -34,7 +36,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial. på hvordan det måske kunne laves.
     private final Hunt hunt = new Hunt(Rabbit.class, Carcass.class);
-    private static final int HowHungry_beforeHunt = 10;
+    private static final int HUNGER_BEFORE_HUNT = 10;
     private final Territory territory = new Territory(3);
      
 
@@ -69,10 +71,10 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         buildOrJoinBurrow(world);
         reproduce(world);
         territory.establish(world, this);
-        if(hunger < HowHungry_beforeHunt && seekPack(world)) {
+        if(hunger < HUNGER_BEFORE_HUNT && seekPack(world)) {
             return;
         }
-        if(hunger >= HowHungry_beforeHunt) {
+        if(hunger >= HUNGER_BEFORE_HUNT) {
             Hunt.Outcome outcome = hunt.hunt(world, this);
             if(outcome == Hunt.Outcome.Caught) {
                 reduceHunger(10);
@@ -284,7 +286,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
             setPack(new WolfPack(this));
         }
 
-        if(!world.containsNonBlocking(location) && r.nextDouble() < 0.1) {
+        if(!world.containsNonBlocking(location) && r.nextDouble() < BURROW_CHANCE) {
             Burrow burrow = new Burrow();
             burrow.setPack(getPack());
             world.setTile(location, burrow);

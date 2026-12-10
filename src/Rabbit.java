@@ -12,6 +12,7 @@ public class Rabbit extends Animal {
     int reproductionCooldown = 0;
     Burrow burrow;
     private final Random r = new Random();
+    private static final double BURROW_CHANCE = 0.25;
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
 
@@ -86,8 +87,7 @@ public class Rabbit extends Animal {
         }
 
         //Grav egen burrow, hvis ikke der var en nærliggende burrow med plads i.
-        double chanceOfBurrow = 0.25;
-        if(!hasBurrow() && r.nextDouble() < chanceOfBurrow) {
+        if(!hasBurrow() && r.nextDouble() < BURROW_CHANCE) {
             Location burrowLocation = world.getLocation(this);
 
             //Tjek om der er en non-blocking tile hvor de står, og sæt derefter en ny burrow på den tile inden(!) den tildeles kaninen.

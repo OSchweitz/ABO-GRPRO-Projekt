@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.Random;
 
 public class Main {
-    static final String DEFAULT_SCENARIO = "data/Tema 2/tf2-4.txt";
+    private static final String DEFAULT_SCENARIO = "data/Tema 3/t3-2ab.txt";
 
     public static void main(String[] args) throws Exception {
         //int size = 5;
@@ -39,6 +39,7 @@ public class Main {
         p.setDisplayInformation(Bear.class, new Bear().defaultDI1);
         p.setDisplayInformation(Bush.class, new Bush().defaultDI);
         p.setDisplayInformation(Carcass.class, new Carcass().defaultDI);
+        p.setDisplayInformation(Fungi.class, new Fungi().defaultDI);
 
         readFile(filename, world);
 
@@ -58,6 +59,30 @@ public class Main {
             while((line = br.readLine()) != null) {
                 String[] object = line.trim().split("\\s+");
                 String type = object[0].toLowerCase(java.util.Locale.ROOT);
+
+                if(type.equals("carcass") && object.length >= 3 && object[1].equalsIgnoreCase("fungi")) {
+                    int amount = getRandomAmount(object[2], r);
+
+                    for(int i = 0; i < amount; i++) {
+                        Location location;
+
+                        do {
+                            location = new Location(r.nextInt(world.getSize()), r.nextInt(world.getSize()));
+                        } while(!world.isTileEmpty(location) || world.containsNonBlocking(location));
+
+                        Carcass carcass = new Carcass();
+                        carcass.addFungi();
+
+                        world.setTile(location, carcass);
+                    }
+
+                    continue;
+                }
+
+                if(type.equals("cordyceps")) {
+                    continue;
+                }
+
                 int amount = getRandomAmount(object[1], r);
                 Location specifiedLocation = null;
                 if(object.length >= 3) {
