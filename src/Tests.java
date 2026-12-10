@@ -352,6 +352,7 @@ public class Tests {
     @Test
     public void wolfMovesWhenThereIsNoPrey() {
         World world = new World(5);
+        world.setDay();
         Wolf wolf = new Wolf();
         Location start = new Location(2, 2);
         world.setTile(start, wolf);
@@ -359,5 +360,211 @@ public class Tests {
         wolf.act(world);
 
         assertNotEquals(start, world.getLocation(wolf));
+    }
+
+    @Test
+    public void wolfDiesAndLeavesCarcass() {
+        World world = new World(3);
+        Wolf wolf = new Wolf();
+
+        Location location = new Location(1, 1);
+        world.setTile(location, wolf);
+
+        wolf.onEaten(world);
+
+        assertFalse(world.contains(wolf));
+        assertFalse(wolf.isAlive());
+
+        assertTrue(world.getTile(location) instanceof Carcass);
+        assertEquals(1, ((Carcass) world.getTile(location)).getMeatAmount());
+    }
+
+    @Test
+    public void wolvesCanFormPack() {
+        Wolf w1 = new Wolf();
+        Wolf w2 = new Wolf();
+        Wolf w3 = new Wolf();
+
+        Wolf.WolfPack pack = new Wolf.WolfPack(w1, w2, w3);
+
+        assertSame(pack, w1.getPack());
+        assertSame(pack, w2.getPack());
+        assertSame(pack, w3.getPack());
+
+        assertEquals(3, pack.size());
+    }
+
+    @Test
+    public void wolvesCanShareBurrow() {
+        World world = new World(5);
+
+        Wolf w1 = new Wolf();
+        Wolf w2 = new Wolf();
+
+        Burrow burrow = new Burrow();
+
+        world.setTile(new Location(2, 2), w1);
+        world.setTile(new Location(3, 2), burrow);
+
+        Wolf.WolfPack pack = new Wolf.WolfPack(w1, w2);
+
+        burrow.setPack(pack);
+
+        assertTrue(burrow.addWolf(w1));
+        assertSame(burrow, w1.getBurrow());
+        assertSame(pack, burrow.getPack());
+    }
+
+    @Test
+    public void bearCanEatBerries() {
+        World world = new World(5);
+        world.setDay();
+
+        Bear bear = new Bear();
+        Bush bush = new Bush();
+
+        bear.hunger = 10;
+
+        world.setTile(new Location(2, 2), bear);
+        world.setTile(new Location(3, 2), bush);
+
+        bear.act(world);
+
+        assertEquals(2, bush.getBerryCount());
+        assertEquals(6, bear.getHunger());
+    }
+
+    @Test
+    public void territoryHasCorrectRadius() {
+        Territory territory = new Territory(3);
+
+        Bear bear = new Bear();
+        World world = new World(10);
+
+        Location center = new Location(5, 5);
+        world.setTile(center, bear);
+
+        territory.establish(world, bear);
+
+        assertTrue(territory.contains(new Location(5, 5)));
+        assertTrue(territory.contains(new Location(8, 8)));
+        assertFalse(territory.contains(new Location(9, 5)));
+    }
+
+    @Test
+    public void berriesRegrowAfterCooldown() {
+        World world = new World(5);
+        Bush bush = new Bush();
+        Location location = new Location(2, 2);
+
+        world.setTile(location, bush);
+
+        bush.eatBerry();
+
+        assertEquals(2, bush.getBerryCount());
+
+        for(int i = 0; i < 10; i++) {
+            bush.act(world);
+        }
+
+        assertEquals(2, bush.getBerryCount());
+
+        bush.act(world);
+
+        assertEquals(3, bush.getBerryCount());
+    }
+
+    @Test
+    public void carcassCanBeLoadedFromFile() throws Exception {
+        World world = new World(5);
+
+        Main.readFile("data/Tests/test-carcass.txt", world);
+
+        assertTrue(world.getTile(new Location(2, 2)) instanceof Carcass);
+    }
+
+    @Test
+    public void animalsLeaveCorrectMeatAmount() {
+        World world = new World(5);
+
+        Rabbit rabbit = new Rabbit();
+        Wolf wolf = new Wolf();
+        Bear bear = new Bear();
+
+        Location rabbitLocation = new Location(1, 1);
+        Location wolfLocation = new Location(2, 2);
+        Location bearLocation = new Location(3, 3);
+
+        world.setTile(rabbitLocation, rabbit);
+        world.setTile(wolfLocation, wolf);
+        world.setTile(bearLocation, bear);
+
+        rabbit.onEaten(world);
+        wolf.onEaten(world);
+        bear.onEaten(world);
+
+        assertEquals(1, ((Carcass) world.getTile(rabbitLocation)).getMeatAmount());
+        assertEquals(1, ((Carcass) world.getTile(wolfLocation)).getMeatAmount());
+        assertEquals(2, ((Carcass) world.getTile(bearLocation)).getMeatAmount());
+    }
+
+    @Test
+    public void carcassDecaysAfterSpecifiedTime() {
+        World world = new World(3);
+        Location location = new Location(1, 1);
+        Carcass carcass = new Carcass(2, 3);
+
+        world.setTile(location, carcass);
+
+        carcass.act(world);
+        assertTrue(world.contains(carcass));
+
+        carcass.act(world);
+        assertTrue(world.contains(carcass));
+
+        carcass.act(world);
+        assertFalse(world.contains(carcass));
+    }
+
+    @Test
+    public void fungiAppearsWhenInfectedCarcassDecays() {
+        World world = new World(3);
+        Location location = new Location(1, 1);
+        Carcass carcass = new Carcass(2, 1);
+
+        carcass.addFungi();
+        world.setTile(location, carcass);
+
+        carcass.act(world);
+
+        assertFalse(world.contains(carcass));
+        assertTrue(world.getNonBlocking(location) instanceof Fungi);
+    }
+
+    @Test
+    public void fungiHasDifferentLifetimes() {
+        World world = new World(5);
+        Location smallLocation = new Location(1, 1);
+        Location largeLocation = new Location(3, 3);
+
+        Fungi smallFungi = new Fungi(15);
+        Fungi largeFungi = new Fungi(25);
+
+        world.setTile(smallLocation, smallFungi);
+        world.setTile(largeLocation, largeFungi);
+
+        for(int i = 0; i < 15; i++) {
+            smallFungi.act(world);
+            largeFungi.act(world);
+        }
+
+        assertFalse(world.contains(smallFungi));
+        assertTrue(world.contains(largeFungi));
+
+        for(int i = 0; i < 10; i++) {
+            largeFungi.act(world);
+        }
+
+        assertFalse(world.contains(largeFungi));
     }
 }

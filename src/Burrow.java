@@ -1,4 +1,5 @@
 import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
@@ -6,7 +7,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Burrow implements Actor, NonBlocking {
+public class Burrow implements Actor, NonBlocking, DynamicDisplayInformationProvider {
     private final int populationLimit = 8; // Et hul kan ikke have flere end 8 kaniner. Eller ulve for den sags skyld :p
     private final List<Rabbit> inhabitants = new ArrayList<>();
     private final List<Wolf> wolves = new ArrayList<>();
@@ -15,10 +16,10 @@ public class Burrow implements Actor, NonBlocking {
     public DisplayInformation defaultDI = new DisplayInformation(Color.darkGray, "hole-small");
     public DisplayInformation wolfBurrowDI = new DisplayInformation(Color.darkGray, "hole");
 
-    /* @Override
+    @Override
     public DisplayInformation getInformation() {
         return wolfBurrow ? wolfBurrowDI : defaultDI;
-    } */
+    }
 
     @Override
     public void act(World world) {

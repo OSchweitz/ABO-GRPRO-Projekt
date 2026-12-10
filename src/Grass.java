@@ -11,6 +11,7 @@ import java.util.Set;
 
 public class Grass implements Actor, NonBlocking {
     private final Random r = new Random();
+    private static final double GRASS_CHANCE = 0.1;
     public DisplayInformation defaultDI = new DisplayInformation(Color.green, "grass");
 
     @Override
@@ -26,8 +27,7 @@ public class Grass implements Actor, NonBlocking {
             }
         }
 
-        double chanceOfGrass = 0.1;
-        if(!available.isEmpty() && r.nextDouble() < chanceOfGrass) { //Sæt nyt græs som "nabo" til nuværende græs med 10% chance.
+        if(!available.isEmpty() && r.nextDouble() < GRASS_CHANCE) { //Sæt nyt græs som "nabo" til nuværende græs med 10% chance.
             Location newGrassLocation = available.get(r.nextInt(available.size()));
             if(!world.containsNonBlocking(newGrassLocation) && world.isTileEmpty(newGrassLocation)) { //Tjek om der er et objekt i forvejen.
                 world.setTile(newGrassLocation, new Grass());

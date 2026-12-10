@@ -14,6 +14,7 @@ public class Bush implements Actor, NonBlocking, DynamicDisplayInformationProvid
     private int berries = 3;
     private int regrowthCooldown;
     private final Random r = new Random();
+    private static final double BUSH_CHANCE = 0.1;
     public DisplayInformation defaultDI = new DisplayInformation(Color.magenta, "bush");
     public DisplayInformation berryDI = new DisplayInformation(Color.magenta, "bush-berries");
 
@@ -37,8 +38,7 @@ public class Bush implements Actor, NonBlocking, DynamicDisplayInformationProvid
             }
         }
 
-        double chanceOfBush = 0.1;
-        if(!available.isEmpty() && r.nextDouble() < chanceOfBush) { //Sæt ny busk som "nabo" til nuværende busk med 10% chance.
+        if(!available.isEmpty() && r.nextDouble() < BUSH_CHANCE) { //Sæt ny busk som "nabo" til nuværende busk med 10% chance.
             Location newBushLocation = available.get(r.nextInt(available.size()));
             if(!world.containsNonBlocking(newBushLocation) && world.isTileEmpty(newBushLocation)) { //Tjek om der er et objekt i forvejen.
                 world.setTile(newBushLocation, new Bush());
