@@ -27,7 +27,7 @@ public class Carcass implements Actor, Edible, DynamicDisplayInformationProvider
     }
 
     public Carcass(int meatAmount) {
-        this(meatAmount, 100);
+        this(meatAmount, 60);
     }
 
     public Carcass(int meatAmount, int decayTime) {
