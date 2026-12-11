@@ -18,7 +18,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     private static final double BURROW_CHANCE = 0.25;
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
-    public DisplayInformation defaultDI2 = new DisplayInformation(Color.pink, "rabbit");
+    public DisplayInformation defaultDI2 = new DisplayInformation(Color.pink, "rabbit-large");
 
 //Konstruktor for kaninen, der sætter dens max hunger og max age.
     public Rabbit() {
