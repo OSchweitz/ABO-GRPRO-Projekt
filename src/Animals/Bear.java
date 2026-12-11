@@ -35,7 +35,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     
     //hunt linjerne håber dog at lortet virker, så en times lang tutorial på hvordan det måske kunne laves.
     private final Hunt hunt = new Hunt(Rabbit.class, Wolf.class, Carcass.class);
-    private static final int HowHungry_beforeHunt = 100;
+    private static final int HUNGER_BEFORE_HUNT = 100;
     private final Territory territory = new Territory(3);
 
 
@@ -66,15 +66,15 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         reproduce(world);
 
 //JAGT TID, kun hvis bjørnen er sulten nok, så vil den forsøge at jage. 
-        if(hunger >= HowHungry_beforeHunt) {
+        if(hunger >= HUNGER_BEFORE_HUNT) {
             Hunt.Outcome outcome = hunt.hunt(world, this, territory);
 //Hvis bjørnen har fanget noget, så reducerer vi dens sult med 100 og returnerer.
-            if(outcome == Hunt.Outcome.Caught) {
+            if(outcome == Hunt.Outcome.Caught || outcome == Hunt.Outcome.Killed) {
                 reduceHunger(100);
                 return;
             }
 //outcomes
-            if(outcome == Hunt.Outcome.Moved || outcome == Hunt.Outcome.Killed) {
+            if(outcome == Hunt.Outcome.Moved) {
                 return;
             }
         }

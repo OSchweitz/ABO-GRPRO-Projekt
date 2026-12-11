@@ -163,14 +163,14 @@ public class Tests {
         Wolf wolf = new Wolf();
         Rabbit rabbit = new Rabbit();
 
-        wolf.setHunger(9);
+        wolf.setHunger(74);
         world.setTile(new Location(1, 1), wolf);
         world.setTile(new Location(2, 1), rabbit);
 
         wolf.act(world);
 
         assertFalse(world.contains(rabbit));
-        assertEquals(10, wolf.getHunger());
+        assertEquals(0, wolf.getHunger());
         assertNotNull(world.getTile(new Location(2, 1)));
         assertEquals(1, ((Carcass) world.getTile(new Location(2, 1))).getMeatAmount());
     }
@@ -200,8 +200,8 @@ public class Tests {
         Bear bear = new Bear();
         Carcass wolfFood = new Carcass(1);
         Carcass bearFood = new Carcass(1);
-        wolf.setHunger(9);
-        bear.setHunger(9);
+        wolf.setHunger(74);
+        bear.setHunger(99);
         world.setTile(new Location(0, 0), wolf);
         world.setTile(new Location(1, 0), wolfFood);
         world.setTile(new Location(3, 3), bear);

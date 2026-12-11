@@ -83,11 +83,11 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
 //tjekker om ulven er sulten nok til at jage, hvis ja, så jager den. med de diverse outcomes, der kan ske, afhængigt af hvad der sker under jagten.
         if(hunger >= HUNGER_BEFORE_HUNT) {
             Hunt.Outcome outcome = hunt.hunt(world, this);
-            if(outcome == Hunt.Outcome.Caught) {
+            if(outcome == Hunt.Outcome.Caught || outcome == Hunt.Outcome.Killed) {
                 reduceHunger(75);
                 return;
             }
-            if(outcome == Hunt.Outcome.Moved || outcome == Hunt.Outcome.Killed) {
+            if(outcome == Hunt.Outcome.Moved) {
                 return;
             }
         }
