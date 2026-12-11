@@ -56,11 +56,11 @@ public final class Territory {
         if(destinations.isEmpty()) {
             return false;
         }
-
+//ryk på ejeren
         world.move(owner, destinations.get(random.nextInt(destinations.size())));
         return true;
     }
-
+//Koordinaterne i math.
     private int distance(Location first, Location second) {
         int xDistance = Math.abs(first.getX() - second.getX());
         int yDistance = Math.abs(first.getY() - second.getY());
