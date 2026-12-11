@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Random;
 
 public class Main {
-    private static final String DEFAULT_SCENARIO = "data/Tema 3/t3-2ab.txt";
+    private static final String DEFAULT_SCENARIO = "data/Tema 2/t2-6a.txt";
 
     public static void main(String[] args) throws Exception {
         //int size = 5;

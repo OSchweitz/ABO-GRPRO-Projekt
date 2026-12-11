@@ -1,6 +1,7 @@
 package Animals;
 import Plants.Grass;
 import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
@@ -9,7 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-public class Rabbit extends Animal {
+public class Rabbit extends Animal implements DynamicDisplayInformationProvider {
     int energy = 100;
     int reproductionCooldown = 0;
     Burrow burrow;
@@ -17,6 +18,12 @@ public class Rabbit extends Animal {
     private static final double BURROW_CHANCE = 0.25;
 
     public DisplayInformation defaultDI = new DisplayInformation(Color.pink, "rabbit-small");
+    public DisplayInformation defaultDI2 = new DisplayInformation(Color.pink, "rabbit-large");
+
+    @Override
+    public DisplayInformation getInformation() {
+        return age < 10 ? defaultDI : defaultDI2;
+    }
 
     public Rabbit() {
         super(75, 80);
