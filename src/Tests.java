@@ -158,7 +158,7 @@ public class Tests {
     }
 
     @Test
-    public void WolfvRabbit_when_Hungry() {
+    public void wolfHuntsRabbitWhenHungry() {
         World world = new World(5);
         Wolf wolf = new Wolf();
         Rabbit rabbit = new Rabbit();
@@ -176,7 +176,7 @@ public class Tests {
     }
 
     @Test
-    public void EatTheRich() {
+    public void wolfHuntsRabbitAndEatsCarcass() {
         World world = new World(5);
         Wolf wolf = new Wolf();
         Rabbit rabbit = new Rabbit();
