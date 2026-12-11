@@ -18,8 +18,8 @@ public class Carcass implements Actor, Edible, DynamicDisplayInformationProvider
     private final int decayTime;
     private boolean hasFungi = false;
 
-    public final DisplayInformation smallDI = new DisplayInformation(Color.gray, "carcass-small");
-    public final DisplayInformation defaultDI = new DisplayInformation(Color.gray, "carcass");
+    public final DisplayInformation smallDI = new DisplayInformation(Color.blue, "carcass-small");
+    public final DisplayInformation defaultDI = new DisplayInformation(Color.blue, "carcass");
 
     public Carcass() {
         this(2);

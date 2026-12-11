@@ -19,7 +19,7 @@ public class Fungi implements Actor, NonBlocking {
     private static final int SPREAD_RADIUS =  3;
     private static final double FUNGI_CHANCE = 0.1;
 
-    public DisplayInformation defaultDI = new DisplayInformation(Color.green, "fungi");
+    public DisplayInformation defaultDI = new DisplayInformation(Color.white, "fungi");
 
     public Fungi() {
         this(20);
